@@ -1,5 +1,5 @@
 {
-  "id": "27744fb1-bb70-4617-84d4-84b6b2938a4a",
+  "id": "1914fcce-7261-4649-a133-1046891866ec",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -149,12 +149,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "member_name": {
-          "name": "member_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
         },
         "action": {
           "name": "action",

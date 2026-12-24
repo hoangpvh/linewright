@@ -39,7 +39,7 @@ export type AuditAction =
   | "terminal.pair"
   | "terminal.revoke";
 
-export type Actor = { workspaceId: string; memberId: string | null; memberName: string };
+export type Actor = { workspaceId: string; memberId: string | null };
 
 export async function record(
   tx: Tx,

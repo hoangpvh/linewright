@@ -3,7 +3,7 @@ import { Client } from "pg";
 
 const OWNER =
   process.env.TEST_DATABASE_OWNER_URL ?? "postgres://linewright_owner:owner@127.0.0.1:5643/linewright";
-const DATABASE = "linewright_test";
+const DATABASE = process.env.TEST_DATABASE_NAME ?? "linewright_test";
 
 export function databaseUrl(base: string, user?: { name: string; password: string }): string {
   const url = new URL(base);

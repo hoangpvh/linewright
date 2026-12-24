@@ -18,7 +18,6 @@ CREATE TABLE "audit_log" (
 	"id" uuid DEFAULT uuidv7() NOT NULL,
 	"workspace_id" uuid NOT NULL,
 	"member_id" uuid,
-	"member_name" text NOT NULL,
 	"action" text NOT NULL,
 	"subject" text NOT NULL,
 	"detail" jsonb DEFAULT '{}'::jsonb NOT NULL,

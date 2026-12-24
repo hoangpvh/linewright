@@ -228,15 +228,13 @@ export async function pairWithCode(code: string, deviceName: string): Promise<Pa
       deviceName,
       target.created_by,
     );
-    const [label] = await rows<{ code: string; member: string | null }>(
+    const [label] = await rows<{ code: string }>(
       tx,
-      sql`
-      select coalesce(s.code, l.code) as code, (select name from member where id = ${target.created_by}) as member
-      from line l left join station s on s.id = ${target.station_id} where l.id = ${target.line_id}`,
+      sql`select coalesce(s.code, l.code) as code from line l left join station s on s.id = ${target.station_id} where l.id = ${target.line_id}`,
     );
     await record(
       tx,
-      { workspaceId: target.workspace_id, memberId: target.created_by, memberName: label?.member ?? "" },
+      { workspaceId: target.workspace_id, memberId: target.created_by },
       "terminal.pair",
       label?.code ?? "",
       { device: deviceName },

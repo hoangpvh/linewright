@@ -1,9 +1,10 @@
 import "server-only";
-import { sql } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import type { Locale } from "@/i18n/locales";
-import { record } from "../audit";
-import { inWorkspace } from "../db/client";
+import { type Actor, record } from "../audit";
+import { db, inWorkspace, type Tx } from "../db/client";
 import { defectCode, member, shift, workspace } from "../db/schema";
+import { log } from "../log";
 import { typedCode } from "../secrets";
 
 const DEFECTS: Record<Locale, [code: string, name: string][]> = {
@@ -52,7 +53,7 @@ export function badge(prefix: "OP" | "ST"): string {
 }
 
 export async function createWorkspace(input: NewWorkspace): Promise<CreatedWorkspace> {
-  const id = await newId();
+  const id = (await db().execute<{ id: string }>(sql`select uuidv7() as id`)).rows[0]!.id;
   const slug = [slugBase(input.name), typedCode(5).toLowerCase()].filter(Boolean).join("-");
   return inWorkspace(id, async (tx) => {
     await tx.insert(workspace).values({
@@ -84,18 +85,22 @@ export async function createWorkspace(input: NewWorkspace): Promise<CreatedWorks
     await tx
       .insert(defectCode)
       .values(DEFECTS[input.locale].map(([code, name]) => ({ workspaceId: id, code, name })));
-    await record(
-      tx,
-      { workspaceId: id, memberId: owner!.id, memberName: input.owner.name },
-      "workspace.create",
-      input.name,
-    );
+    await record(tx, { workspaceId: id, memberId: owner!.id }, "workspace.create", input.name);
     return { id, slug, memberId: owner!.id };
   });
 }
 
-async function newId(): Promise<string> {
-  const { db } = await import("../db/client");
-  const result = await db().execute(sql`select uuidv7() as id`);
-  return (result.rows[0] as { id: string }).id;
+export async function updateWorkspace(
+  tx: Tx,
+  actor: Actor,
+  input: { name: string; timezone: string },
+): Promise<void> {
+  await tx.update(workspace).set(input).where(eq(workspace.id, actor.workspaceId));
+  await record(tx, actor, "workspace.update", input.name, { timezone: input.timezone });
+}
+
+/** Removes the workshop with everything in it. The database cascades from the workspace row. */
+export async function deleteWorkspace(workspaceId: string): Promise<void> {
+  await inWorkspace(workspaceId, (tx) => tx.delete(workspace).where(eq(workspace.id, workspaceId)));
+  log.info("workspace.deleted", { workspaceId });
 }

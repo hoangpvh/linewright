@@ -787,7 +787,6 @@ export const auditLog = pgTable(
     id: id(),
     workspaceId: workspaceId(),
     memberId: uuid(),
-    memberName: text().notNull(),
     action: text().notNull(),
     subject: text().notNull(),
     detail: jsonb().$type<Record<string, unknown>>().notNull().default({}),

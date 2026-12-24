@@ -26,7 +26,7 @@ export async function makeWorkshop() {
     locale: "en",
     owner: { userId, name: "Test Owner" },
   });
-  const actor: Actor = { workspaceId: created.id, memberId: created.memberId, memberName: "Test Owner" };
+  const actor: Actor = { workspaceId: created.id, memberId: created.memberId };
   const run = <T>(work: (tx: Tx) => Promise<T>) => inWorkspace(created.id, work);
 
   const master = await run(async (tx) => {

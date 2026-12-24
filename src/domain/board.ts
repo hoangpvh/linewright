@@ -22,3 +22,47 @@ export function stationSignal(input: {
   const quietSince = Math.max(input.countFrom, input.lastScanAt ?? 0);
   return input.now - quietSince > input.stallMinutes * 60_000 ? "stalled" : "running";
 }
+
+export type BoardStation = {
+  id: string;
+  code: string;
+  name: string;
+  order: string | null;
+  passed: number;
+  firstTries: number;
+  firstPasses: number;
+  waiting: number;
+  lastScanAt: number | null;
+  terminalSeenAt: number | null;
+};
+
+export type BoardSnapshot = {
+  at: number;
+  workspace: { name: string; timezone: string };
+  line: { id: string; code: string; name: string; stallMinutes: number };
+  shift: {
+    name: string;
+    start: number;
+    end: number;
+    breakStart: number | null;
+    breakEnd: number | null;
+    target: number;
+  } | null;
+  output: number;
+  scrapped: number;
+  finishedClean: number;
+  finished: number;
+  inRepair: number;
+  held: number;
+  hours: { start: number; output: number }[];
+  defects: { code: string; name: string; count: number }[];
+  stations: BoardStation[];
+  orders: {
+    code: string;
+    itemCode: string;
+    itemName: string;
+    qty: number;
+    completed: number;
+    scrapped: number;
+  }[];
+};

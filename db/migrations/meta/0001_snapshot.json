@@ -1,6 +1,6 @@
 {
-  "id": "984a9ed7-fb5c-477e-b15c-43ddee3ac7a7",
-  "prevId": "27744fb1-bb70-4617-84d4-84b6b2938a4a",
+  "id": "cc3fe961-4d84-483e-a943-c6a08274a725",
+  "prevId": "1914fcce-7261-4649-a133-1046891866ec",
   "version": "7",
   "dialect": "postgresql",
   "tables": {
@@ -149,12 +149,6 @@
           "type": "uuid",
           "primaryKey": false,
           "notNull": false
-        },
-        "member_name": {
-          "name": "member_name",
-          "type": "text",
-          "primaryKey": false,
-          "notNull": true
         },
         "action": {
           "name": "action",
