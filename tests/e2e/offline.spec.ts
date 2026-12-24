@@ -28,7 +28,7 @@ test("a station without a network opens again, keeps scanning and delivers in or
   await page.waitForURL(/\/t\//);
   const panel = page.getByRole("main");
 
-  await signInAtStation(page, "Test Visitor");
+  await signInAtStation(page);
   await scan(page, `ORDER:${order}`);
   await expect(panel.getByText("Order started")).toBeVisible();
   for (const lot of lots) await scan(page, `LOT:${lot.trim()}`);

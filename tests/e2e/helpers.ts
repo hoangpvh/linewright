@@ -63,11 +63,13 @@ export async function releaseExampleOrder(page: Page, office: string, qty: numbe
   return new URL(page.url()).pathname.split("/").at(-1)!;
 }
 
-/** Chooses a person at a station that nobody is signed in to. */
-export async function signInAtStation(station: Page, name: string) {
+/** Chooses a person at a station that nobody is signed in to. Without a name it is the first one of the list. */
+export async function signInAtStation(station: Page, name?: string) {
   await station.getByRole("button", { name: "Choose your name" }).click();
-  await station.getByRole("dialog").getByRole("button", { name }).click();
-  await expect(station.getByRole("banner").getByRole("button", { name })).toBeVisible();
+  const person = station.getByRole("dialog").getByRole("listitem").getByRole("button", { name }).first();
+  const chosen = (await person.textContent())!;
+  await person.click();
+  await expect(station.getByRole("banner").getByRole("button", { name: chosen })).toBeVisible();
 }
 
 export async function openDemo(page: Page): Promise<string> {
