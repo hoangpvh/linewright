@@ -1,0 +1,29 @@
+{
+  "errors": {
+    "forbidden": "Your role does not allow this.",
+    "not_found": "This no longer exists. Reload the page.",
+    "too_many_requests": "Too many attempts. Wait a few minutes and try again.",
+    "unknown_choice": "Choose one of the options in the list.",
+    "code_taken": "The code {code} is already used.",
+    "name_taken": "The name {name} is already used.",
+    "item_in_use": "This is part of the bill of materials of {code}. Remove it there first.",
+    "line_in_use": "Order {order} is still open on this line. Finish or close it first.",
+    "station_in_use": "Released order {order} uses this station. Finish or close it first.",
+    "last_shift": "A workshop needs at least one shift.",
+    "bom_empty": "Add at least one component.",
+    "bom_duplicate": "A component appears twice. Combine the two rows.",
+    "bom_cycle": "This would make an assembly contain itself: {path}.",
+    "route_empty": "Add at least one step.",
+    "step_needs_station": "Choose a station for the step {step}.",
+    "material_twice": "A material can be traced at one step only.",
+    "order_frozen": "Order {order} is released and can no longer be changed.",
+    "order_not_ready": "Order {order} is not ready. Fix the points listed on its page.",
+    "order_not_released": "Order {order} is not open.",
+    "order_closed": "Order {order} is closed.",
+    "units_on_line": "{count, plural, one {# unit is} other {# units are}} still on the line. Finish or scrap {count, plural, one {it} other {them}} first.",
+    "unit_not_on_line": "Unit {serial} is not on the line.",
+    "not_in_repair": "Unit {serial} is not waiting for repair. Someone may have handled it already.",
+    "rework_limit": "Unit {serial} has reached the limit of {limit, plural, one {# rework} other {# reworks}}. It can only be scrapped.",
+    "bad_return_step": "Choose the step where the unit failed, or an earlier one."
+  }
+}

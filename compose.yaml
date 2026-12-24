@@ -1,0 +1,22 @@
+name: linewright
+services:
+  db:
+    image: postgres:18-alpine
+    container_name: linewright-db
+    ports: ["127.0.0.1:5643:5432"]
+    environment:
+      POSTGRES_USER: linewright_owner
+      POSTGRES_PASSWORD: owner
+      POSTGRES_DB: linewright
+    command: ["postgres", "-c", "max_connections=200", "-c", "log_min_duration_statement=250"]
+    volumes: ["db:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U linewright_owner -d linewright"]
+      interval: 2s
+      retries: 30
+  mail:
+    image: axllent/mailpit:v1.31
+    container_name: linewright-mail
+    ports: ["127.0.0.1:5644:1025", "127.0.0.1:5645:8025"]
+volumes:
+  db:
