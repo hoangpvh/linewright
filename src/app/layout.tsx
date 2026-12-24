@@ -8,19 +8,21 @@ import { ClientMessages } from "@/i18n/client-messages";
 import { env } from "@/server/env";
 import "./globals.css";
 
+// Only the listed subsets are preloaded. The browser fetches the Vietnamese ones when a page needs them.
 const barlow = Barlow({
-  subsets: ["latin", "vietnamese"],
+  subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-barlow",
 });
 const barlowCondensed = Barlow_Condensed({
-  subsets: ["latin", "vietnamese"],
+  subsets: ["latin"],
   weight: ["500", "600", "700"],
   variable: "--font-barlow-condensed",
 });
 const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["500", "700"],
+  preload: false,
   variable: "--font-jetbrains",
 });
 

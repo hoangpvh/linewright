@@ -16,6 +16,9 @@ export async function linkFromMail(email: string, subject: string): Promise<stri
 }
 
 export async function signUp(page: Page, name = "Test Visitor") {
+  const { E2E_EMAIL, E2E_PASSWORD } = process.env;
+  // No test can read a mail that a public address sends. There a person confirms one account beforehand.
+  if (E2E_EMAIL && E2E_PASSWORD) return signIn(page, E2E_EMAIL, E2E_PASSWORD);
   const email = `visitor-${crypto.randomUUID()}@example.com`;
   const password = `pw-${crypto.randomUUID()}`;
   await page.goto("/sign-up");
@@ -25,6 +28,15 @@ export async function signUp(page: Page, name = "Test Visitor") {
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
   await page.goto(await linkFromMail(email, "Confirm your email"));
+  await expect(page).toHaveURL(/\/workshops/);
+  return { email, password };
+}
+
+async function signIn(page: Page, email: string, password: string) {
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page).toHaveURL(/\/workshops/);
   return { email, password };
 }

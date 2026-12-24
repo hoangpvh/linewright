@@ -164,7 +164,7 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 - [ ] Nightly encrypted backup, and a restore that was actually run
 - [x] Rate limits on sign-in, sign-up, demo creation, pairing and scanning
 - [x] Audit log covers every administrative change
-- [ ] Health check used by the release workflow
+- [x] Health check used by the release workflow
 - [x] CI runs type check, lint, unit, integration and end-to-end tests
 
 ### Trust
