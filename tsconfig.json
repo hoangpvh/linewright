@@ -22,6 +22,8 @@
     "resolveJsonModule": true,
     "skipLibCheck": true,
     "noEmit": true,
+    "moduleDetection": "force",
+    "allowImportingTsExtensions": true,
     "incremental": true,
     "allowJs": false,
     "plugins": [

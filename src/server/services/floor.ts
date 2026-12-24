@@ -1,5 +1,5 @@
 import "server-only";
-import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
+import { and, count, eq, isNull, lt, ne, or, sql } from "drizzle-orm";
 import type { Shift } from "@/domain/shift";
 import { type Actor, record } from "../audit";
 import { db, inWorkspace, rows, type Tx } from "../db/client";
@@ -287,8 +287,13 @@ export async function authenticateDevice(
   return { workspaceId, terminalId, kind, lineId, stationId, isDemo: found.isDemo };
 }
 
-export async function markSeen({ workspaceId, terminalId }: Device): Promise<void> {
-  await inWorkspace(workspaceId, (tx) =>
-    tx.update(terminal).set({ lastSeenAt: new Date() }).where(eq(terminal.id, terminalId)),
-  );
+const SEEN_EVERY_MS = 10_000;
+
+/** Scans lock the row of their terminal, so this writes to it only when the board would notice. */
+export async function noteSeen(tx: Tx, terminalId: string, now = new Date()): Promise<void> {
+  const due = new Date(now.getTime() - SEEN_EVERY_MS);
+  await tx
+    .update(terminal)
+    .set({ lastSeenAt: now })
+    .where(and(eq(terminal.id, terminalId), or(isNull(terminal.lastSeenAt), lt(terminal.lastSeenAt, due))));
 }

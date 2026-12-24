@@ -49,7 +49,7 @@ export function Panel({
           {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
         </div>
       )}
-      <div className={flush ? "overflow-x-auto" : cx("px-5 pb-5", !title && "pt-5")}>{children}</div>
+      <div className={flush ? "relative overflow-x-auto" : cx("px-5 pb-5", !title && "pt-5")}>{children}</div>
     </section>
   );
 }

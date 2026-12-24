@@ -1,0 +1,42 @@
+name: Backup
+on:
+  schedule:
+    - cron: "17 19 * * *" # 02:17 in Vietnam
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup
+
+jobs:
+  backup:
+    name: Dump, restore, compare, encrypt
+    if: vars.DEPLOY == 'on'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: backup
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/setup
+      - name: Install the PostgreSQL 18 client and age
+        run: |
+          sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
+          sudo apt-get install -y postgresql-client-18 age
+          echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+      - name: Dump production
+        run: mkdir copy && node scripts/backup.ts copy
+        env:
+          DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
+      - name: Restore into an empty database and compare every table
+        run: docker compose up -d --wait db && node scripts/restore.ts copy
+        env:
+          DATABASE_OWNER_URL: postgres://linewright_owner:owner@127.0.0.1:5643/linewright
+      # Files attached to a run of a public repository can be downloaded by anyone with a GitHub account.
+      - name: Encrypt for the owner's key
+        run: tar -cz copy | age --recipient ${{ vars.BACKUP_PUBLIC_KEY }} --output backup.tar.gz.age
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: backup
+          path: backup.tar.gz.age
+          retention-days: 14
+          if-no-files-found: error

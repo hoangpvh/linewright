@@ -26,7 +26,7 @@ export function LanguageSwitch({ full, className }: { full?: boolean; className?
           type="button"
           lang={locale}
           aria-pressed={locale === current}
-          aria-label={NAMES[locale].full}
+          aria-label={full ? undefined : `${NAMES[locale].short}, ${NAMES[locale].full}`}
           onClick={() =>
             startTransition(async () => {
               await chooseLocale(locale);

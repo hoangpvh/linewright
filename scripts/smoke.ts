@@ -1,0 +1,39 @@
+/** Usage: node scripts/smoke.ts <address> [release]. Waits for the release, then checks what every visitor needs. */
+const [address, release] = process.argv.slice(2);
+if (!address) throw new Error("Give the address to check");
+
+const WAIT_MS = 120_000;
+const get = (path: string) => fetch(new URL(path, address), { signal: AbortSignal.timeout(15_000) });
+
+function check(what: string, passed: boolean): void {
+  console.log(`${passed ? "ok  " : "FAIL"} ${what}`);
+  if (!passed) process.exitCode = 1;
+}
+
+async function serves(expected: string | undefined): Promise<boolean> {
+  try {
+    const response = await get("/api/ready");
+    const { ok, release: running } = (await response.json()) as { ok: boolean; release: string };
+    return ok && (!expected || running === expected);
+  } catch {
+    return false;
+  }
+}
+
+const until = Date.now() + WAIT_MS;
+let ready = await serves(release);
+while (!ready && Date.now() < until) {
+  await new Promise((resolve) => setTimeout(resolve, 3000));
+  ready = await serves(release);
+}
+check(`ready${release ? ` with release ${release}` : ""}`, ready);
+
+for (const path of ["/", "/sign-up", "/sign-in", "/pair", "/privacy", "/terms", "/sw.js"]) {
+  const response = await get(path);
+  check(`${path} answers 200`, response.status === 200);
+}
+const home = await get("/");
+check("content security policy is set", Boolean(home.headers.get("content-security-policy")));
+check("transport security is set", Boolean(home.headers.get("strict-transport-security")));
+check("a stranger cannot open an office", (await get("/w/unknown")).url.includes("/sign-in"));
+check("a stranger cannot read a station", (await get("/t/unknown/api/state")).status === 401);

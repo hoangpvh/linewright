@@ -10,6 +10,8 @@ const schema = z.object({
   MAIL_FROM: z.string().min(1),
   CLIENT_IP_HEADER: z.string().default(""),
   CONTACT_EMAIL: z.email(),
+  SENTRY_DSN: z.string().default(""),
+  APP_RELEASE: z.string().default("local"),
 });
 
 let parsed: z.infer<typeof schema> | null = null;

@@ -34,10 +34,12 @@ const FAIL_RATE: Record<StepKind, number> = { process: 0.012, inspect: 0.055 };
 const SCRAP_SHARE = 0.12;
 const MINUTE = 60_000;
 
+type Run = { units: SimulatedUnit[]; events: SimulatedEvent[] };
+
 type Job = { unit: SimulatedUnit; stepIndex: number; readyAt: number };
 
 /** Plays a line minute by minute: stations work first come, first served, and some units fail and come back. */
-export function simulateLine({ steps, qty, from, until, breaks, random }: Options) {
+export function simulateLine({ steps, qty, from, until, breaks, random }: Options): Run {
   const freeAt = new Map(steps.flatMap((s) => s.stationIds.map((id) => [id, from] as const)));
   const attempts = new Map<string, number>();
   const events: SimulatedEvent[] = [];
@@ -112,4 +114,24 @@ export function simulateLine({ steps, qty, from, until, breaks, random }: Option
     jobs.push({ unit, stepIndex: back, readyAt: decidedAt });
   }
   return { units, events: events.sort((a, b) => a.at - b.at) };
+}
+
+/** Puts the last inspected unit on the repair bench when nothing else is waiting there. */
+export function withUnitInRepair({ units, events }: Run, steps: SimulatedStep[]): Run {
+  if (units.some((unit) => unit.status === "in_repair")) return { units, events };
+  const inspections = new Set(steps.filter((step) => step.kind === "inspect").map((step) => step.seq));
+  const last = events.findLast(
+    (event) => event.kind === "pass" && inspections.has(event.seq) && !units[event.number - 1]!.hadDefect,
+  );
+  if (!last) return { units, events };
+  return {
+    units: units.map((unit) =>
+      unit.number === last.number
+        ? { ...unit, status: "in_repair", nextSeq: last.seq, hadDefect: true, finishedAt: null }
+        : unit,
+    ),
+    events: events
+      .filter((event) => event.number !== last.number || event.at <= last.at)
+      .map((event) => (event === last ? { ...event, kind: "fail" } : event)),
+  };
 }

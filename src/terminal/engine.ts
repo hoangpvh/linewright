@@ -62,6 +62,8 @@ export class TerminalEngine {
   private readonly waiting = new Map<string, (entry: LogEntry | null) => void>();
   private sending: Promise<void> | null = null;
   private sendAgain = false;
+  private refreshing: Promise<void> | null = null;
+  private refreshAgain = false;
   private failures = 0;
   private clockOffset = 0;
   private queuedOrder: string | null = null;
@@ -224,7 +226,23 @@ export class TerminalEngine {
     if (this.snapshot.online && this.snapshot.queued) void this.flush();
   }
 
-  private async refresh(): Promise<void> {
+  /** One question at a time: a slow old answer must never replace a newer one. */
+  private refresh(): Promise<void> {
+    if (this.refreshing) {
+      this.refreshAgain = true;
+      return this.refreshing;
+    }
+    this.refreshing = this.askForState().finally(() => {
+      this.refreshing = null;
+      if (this.refreshAgain && !this.stopped) {
+        this.refreshAgain = false;
+        void this.refresh();
+      }
+    });
+    return this.refreshing;
+  }
+
+  private async askForState(): Promise<void> {
     const asked = this.options.now();
     try {
       const state = await this.transport.state();

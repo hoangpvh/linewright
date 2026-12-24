@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { rows } from "@/server/db/client";
 import { terminal } from "@/server/db/schema";
+import { stationState } from "@/server/services/station-state";
 import { DeviceRevoked, TerminalEngine } from "@/terminal/engine";
 import { TerminalStore } from "@/terminal/store";
 import { drained, engines, pause, tablet } from "./tablet";
@@ -148,6 +149,46 @@ describe("a station without a network", () => {
     expect(refused).toMatchObject({ code: `${order.code}-0001`, reason: "material_missing" });
     await engine.acknowledge(refused!.id);
     expect(engine.current().attention).toEqual([]);
+  });
+});
+
+describe("a station that asks how things are", () => {
+  it("asks one question at a time and ends with the newest answer", async () => {
+    const shop = await makeWorkshop();
+    const { engine, network } = await tablet(shop, "A1");
+    const ask = network.state.bind(network);
+    let open = 0;
+    let mostOpen = 0;
+    let asked = 0;
+    network.state = async () => {
+      asked += 1;
+      open += 1;
+      mostOpen = Math.max(mostOpen, open);
+      const answer = await ask();
+      await pause(asked === 1 ? 60 : 1);
+      open -= 1;
+      return answer;
+    };
+    const first = await shop.release(1);
+    void engine.retryNow();
+    await pause(20);
+    const second = await shop.release(1);
+    await Promise.all([engine.retryNow(), engine.retryNow(), engine.retryNow()]);
+    await expect.poll(() => engine.current().state?.orders.map((o) => o.code)).toContain(second.code);
+    await pause(20);
+    expect(engine.current().state?.orders.map((o) => o.code)).toEqual([first.code, second.code]);
+    expect(mostOpen).toBe(1);
+    expect(asked).toBe(2);
+  });
+
+  it("does not wait for a scan of the same station that is being saved", async () => {
+    const shop = await makeWorkshop();
+    const device = await shop.pair("A1");
+    await shop.run(async (tx) => {
+      await tx.select().from(terminal).where(eq(terminal.id, device.terminalId)).for("update");
+      const answer = await Promise.race([stationState(shop.id, device.terminalId), pause(3000)]);
+      expect(answer).toMatchObject({ station: { code: "A1" } });
+    });
   });
 });
 

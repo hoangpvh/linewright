@@ -3,6 +3,7 @@ import { and, eq, isNull, sql } from "drizzle-orm";
 import type { SampleLabel, StationOrder, StationState } from "@/terminal/protocol";
 import { inWorkspace, rows, type Tx } from "../db/client";
 import { defectCode, member, terminal } from "../db/schema";
+import { noteSeen } from "./floor";
 import { shiftNow } from "./shift-window";
 
 /** Everything a station needs to work, including through a network loss. */
@@ -10,10 +11,9 @@ export function stationState(workspaceId: string, terminalId: string): Promise<S
   return inWorkspace(workspaceId, async (tx) => {
     const now = new Date();
     const [device] = await tx
-      .update(terminal)
-      .set({ lastSeenAt: now })
-      .where(eq(terminal.id, terminalId))
-      .returning({ stationId: terminal.stationId, lastSeq: terminal.lastSeq });
+      .select({ stationId: terminal.stationId, lastSeq: terminal.lastSeq })
+      .from(terminal)
+      .where(eq(terminal.id, terminalId));
     const stationId = device!.stationId!;
     const [place] = await rows<{
       workspaceName: string;
@@ -83,6 +83,8 @@ export function stationState(workspaceId: string, terminalId: string): Promise<S
           where station_id = ${stationId} and kind = 'pass' and at >= ${window.start} and at < ${window.end}`,
         )
       : [{ n: 0 }];
+
+    await noteSeen(tx, terminalId, now);
 
     const p = place!;
     return {

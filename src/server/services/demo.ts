@@ -1,7 +1,7 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { eq, inArray, sql } from "drizzle-orm";
-import { type SimulatedStep, simulateLine } from "@/domain/line-simulation";
+import { type SimulatedStep, simulateLine, withUnitInRepair } from "@/domain/line-simulation";
 import { expectedOutput } from "@/domain/shift";
 import type { Locale } from "@/i18n/locales";
 import type { Actor } from "../audit";
@@ -115,7 +115,8 @@ async function produce(tx: Tx, actor: Actor, timezone: string, plan: Produce) {
 
   const route = await loadRoute(tx, example.productId, example.lineId);
   const steps: SimulatedStep[] = route!.steps.map((s) => ({ ...s, stationIds: s.stations.map((x) => x.id) }));
-  const { units, events } = simulateLine({ ...plan, steps });
+  const played = simulateLine({ ...plan, steps });
+  const { units, events } = Number.isFinite(plan.until) ? withUnitInRepair(played, steps) : played;
 
   const owner = { workspaceId: actor.workspaceId, lineId: example.lineId };
   const ids = await rows<{ id: string; number: number }>(
