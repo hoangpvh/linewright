@@ -33,6 +33,23 @@ export async function mayStreamLive(viewer: string): Promise<boolean> {
   return ownShare && (await count("liveMonth:all", max, 31 * DAY));
 }
 
+const MAILS_TODAY = "mailDay:all";
+
+/** The allowance of the mail provider is shared with other products, so this one may take only a part of it. */
+export async function takeMail(): Promise<boolean> {
+  const { MAILS_PER_DAY: max } = env();
+  return !max || (await count(MAILS_TODAY, max, DAY));
+}
+
+export async function mailsLeftToday(): Promise<boolean> {
+  const { MAILS_PER_DAY: max } = env();
+  if (!max) return true;
+  const { rowCount } = await db().execute(sql`
+    select 1 from rate_limit
+    where key = ${MAILS_TODAY} and hits >= ${max} and window_start >= now() - make_interval(secs => ${DAY})`);
+  return !rowCount;
+}
+
 /** Fixed window, counted in PostgreSQL so that it survives restarts and holds across instances. */
 async function count(key: string, max: number, seconds: number): Promise<boolean> {
   const result = await db().execute(sql`

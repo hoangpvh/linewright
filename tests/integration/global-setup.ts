@@ -30,6 +30,7 @@ export default async function setup() {
     MAIL_FROM: "test@example.com",
     CONTACT_EMAIL: "test@example.com",
     LIVE_STREAMS_PER_MONTH: "40",
+    MAILS_PER_DAY: "2",
     CRON_SECRET: "housekeeping-tests-only",
   });
   execFileSync("node", ["scripts/migrate.ts"], {

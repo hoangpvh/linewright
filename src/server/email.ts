@@ -4,6 +4,7 @@ import { createTransport, type Transporter } from "nodemailer";
 import { product } from "@/config/product";
 import { type Locale, messagesFor } from "@/i18n/locales";
 import { env } from "./env";
+import { takeMail } from "./rate-limit";
 
 let transport: Transporter | null = null;
 
@@ -16,6 +17,7 @@ export async function sendLinkEmail(
   url: string,
   locale: Locale,
 ): Promise<void> {
+  if (!(await takeMail())) throw new Error("The mails of today are used up");
   const t = createTranslator({ locale, messages: messagesFor(locale), namespace: "email" });
   const values = { product: product.name };
   const paragraphs = [t(`${kind}.body`, values), t(`${kind}.ignore`)];

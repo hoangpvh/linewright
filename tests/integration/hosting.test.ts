@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { sql } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { GET as housekeeping } from "@/app/api/housekeeping/route";
+import { auth } from "@/server/auth";
 import { db, inWorkspace } from "@/server/db/client";
 import { mayStreamLive } from "@/server/rate-limit";
 import { boardStream } from "@/server/realtime";
@@ -39,6 +40,50 @@ describe("a host with a monthly allowance", () => {
         return counters();
       })
       .toEqual(["liveMonth:all"]);
+  });
+});
+
+describe("a mail provider with a daily allowance", () => {
+  beforeEach(() => db().execute(sql`delete from rate_limit`));
+
+  const post = (path: string, body: object) =>
+    auth().handler(
+      new Request(`http://localhost:3400/api/auth${path}`, {
+        method: "POST",
+        headers: { "content-type": "application/json", origin: "http://localhost:3400" },
+        body: JSON.stringify(body),
+      }),
+    );
+  const signUp = (email: string) =>
+    post("/sign-up/email", { email, name: "Visitor", password: "integration-tests" });
+  const newAddress = () => `${randomUUID()}@example.com`;
+
+  it("refuses what needs a mail before anything is stored, and nothing else", async () => {
+    const [first, second, third] = [newAddress(), newAddress(), newAddress()];
+    expect((await signUp(first)).status).toBe(200);
+    expect((await signUp(second)).status).toBe(200);
+
+    for (const refused of [
+      await signUp(third),
+      await post("/request-password-reset", { email: first, redirectTo: "/reset-password" }),
+      await post("/send-verification-email", { email: first, callbackURL: "/verified" }),
+    ]) {
+      expect(refused.status).toBe(503);
+      expect(await refused.json()).toMatchObject({ code: "MAILS_USED_UP" });
+    }
+    const { rowCount } = await db().execute(sql`select 1 from "user" where email = ${third}`);
+    expect(rowCount).toBe(0);
+
+    const signIn = await post("/sign-in/email", { email: first, password: "integration-tests" });
+    expect(await signIn.json()).toMatchObject({ code: "EMAIL_NOT_VERIFIED" });
+  });
+
+  it("sends again on the next day", async () => {
+    await signUp(newAddress());
+    await signUp(newAddress());
+    expect((await signUp(newAddress())).status).toBe(503);
+    await db().execute(sql`update rate_limit set window_start = now() - interval '25 hours'`);
+    expect((await signUp(newAddress())).status).toBe(200);
   });
 });
 

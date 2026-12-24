@@ -26,7 +26,7 @@ Set in each Vercel project, for its environment "Production", by `scripts/connec
 | `SENTRY_DSN`    | Optional. Empty turns error reports off                                                         |
 | `CRON_SECRET`   | `openssl rand -hex 24`. Vercel sends it with the daily call of `/api/housekeeping`              |
 
-Settings without a secret, such as the length and the monthly number of live streams, are in [`release.yml`](../.github/workflows/release.yml).
+Settings without a secret, such as the length and the monthly number of live streams and the daily number of mails, are in [`release.yml`](../.github/workflows/release.yml).
 
 Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`on` starts deploys and backups) and `BACKUP_PUBLIC_KEY`.
 
@@ -37,7 +37,7 @@ The app never receives the owner's database address. Only migrations and backups
 Every step with a password, key or payment card is done by the owner. Values go from the owner's computer straight to the service, never into the repository.
 
 1. **Databases.** In Neon, create two projects in Singapore with PostgreSQL 18, one for staging and one for production. Copy the **direct** address of each (without `-pooler`).
-2. **Mail.** In Resend, add a sending subdomain and set the DNS records it shows. They belong to that subdomain only, so the main domain is not affected. Create one key per environment.
+2. **Mail.** In Resend, add a sending subdomain and set the DNS records it shows. They belong to that subdomain only, so the main domain is not affected. The free plan holds three domains and 100 mails a day per account, so Linewright shares the subdomain `mail` with another product and has a daily limit of its own. Create one key per environment, for sending only and for this domain only.
 3. **Error reports.** In Sentry, create one Next.js project and copy its DSN.
 4. **Apps.** Create one Vercel project per environment, with Node.js 24 and the function region Singapore:
 

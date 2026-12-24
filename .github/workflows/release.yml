@@ -40,7 +40,7 @@ jobs:
           DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
           DATABASE_APP_PASSWORD: ${{ secrets.DATABASE_APP_PASSWORD }}
       # 1,400 streams of 280 seconds are 109 hours. At 2 GB that is at most 218 of the 360 GB-hours that the whole
-      # Vercel account gets in a month.
+      # Vercel account gets in a month. The 100 mails a day of the Resend account are shared with other products.
       - name: Deploy
         run: >-
           pnpm dlx "$VERCEL" deploy --prebuilt --prod
@@ -49,6 +49,7 @@ jobs:
           --env CLIENT_IP_HEADER=x-vercel-forwarded-for
           --env STREAM_SECONDS=270
           --env LIVE_STREAMS_PER_MONTH=${{ inputs.environment == 'production' && 1200 || 200 }}
+          --env MAILS_PER_DAY=${{ inputs.environment == 'production' && 20 || 10 }}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - run: node scripts/smoke.ts ${{ vars.APP_URL }} ${{ inputs.revision }}

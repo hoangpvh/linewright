@@ -1,6 +1,7 @@
 import "server-only";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { anonymous } from "better-auth/plugins";
 import { product } from "@/config/product";
@@ -10,6 +11,9 @@ import * as schema from "./db/schema";
 import { sendLinkEmail } from "./email";
 import { env } from "./env";
 import { log } from "./log";
+import { mailsLeftToday } from "./rate-limit";
+
+const SENDS_MAIL = new Set(["/sign-up/email", "/request-password-reset", "/send-verification-email"]);
 
 function create() {
   const { APP_URL, APP_ENV, AUTH_SECRET, CLIENT_IP_HEADER } = env();
@@ -41,10 +45,19 @@ function create() {
     },
     emailVerification: {
       sendOnSignUp: true,
-      sendOnSignIn: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url }) =>
         sendLinkEmail("verify", user.email, url, toLocale((user as { locale?: string }).locale)),
+    },
+    hooks: {
+      before: createAuthMiddleware(async ({ path }) => {
+        if (!SENDS_MAIL.has(path) || (await mailsLeftToday())) return;
+        log.warn("mails_used_up", { path });
+        throw new APIError("SERVICE_UNAVAILABLE", {
+          code: "MAILS_USED_UP",
+          message: "No more mails can be sent today",
+        });
+      }),
     },
     rateLimit: {
       enabled: APP_ENV !== "test",

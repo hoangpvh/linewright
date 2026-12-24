@@ -102,6 +102,8 @@ Events of one unit can carry the same scan time. The tiebreaker is the time of r
 
 Limits in memory are gone after a restart and multiply with every instance. One small table costs one write per limited request, which is nothing at this size.
 
+The same table counts the mails of a day. The mail account allows 100 a day for all products that share it, so production takes at most 20 and staging 10. When they are used up, sign-up, a new confirmation link and a password reset are refused before anything is stored, with a message that says why. Signing in and the demo workshop still work.
+
 ## 18. Error reports carry no personal data
 
 Only errors are sent: no traces, no visit counts, no recordings. Invitation and password links are secrets, so they are cut out of addresses. A failed query normally carries the values it ran with, such as an email address; those are removed before the error is logged or sent.

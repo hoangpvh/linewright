@@ -1,6 +1,6 @@
 import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
-import { createExampleWorkshop, linkFromMail, signUp } from "./helpers";
+import { createExampleWorkshop, linkFromMail, mailsTo, signUp } from "./helpers";
 
 test("people get what their role allows, and lose it at once", async ({ page, browser }) => {
   await signUp(page, "Olivia Owner");
@@ -99,6 +99,33 @@ test("an owner takes the data along and deletes everything", async ({ page }) =>
     await page.getByRole("button", { name: "Sign in", exact: true }).click();
     await expect(page.getByText("The email or password is not right.")).toBeVisible();
   });
+});
+
+test("an address that was not confirmed gets a new mail at the next sign-in", async ({ page }) => {
+  const email = `late-${crypto.randomUUID()}@example.com`;
+  const password = `pw-${crypto.randomUUID()}`;
+  await page.goto("/sign-up");
+  await page.getByLabel("Your name").fill("Late Visitor");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect.poll(() => mailsTo(email, "Confirm your email")).toHaveLength(1);
+
+  await page.goto("/sign-in");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.route("**/send-verification-email", (route) =>
+    route.fulfill({ status: 503, json: { code: "MAILS_USED_UP" } }),
+  );
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByText("No more emails can be sent today")).toBeVisible();
+
+  await page.unroute("**/send-verification-email");
+  await page.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect.poll(() => mailsTo(email, "Confirm your email")).toHaveLength(2);
+  await page.goto(await linkFromMail(email, "Confirm your email"));
+  await expect(page).toHaveURL(/\/workshops/);
 });
 
 test("a forgotten password is replaced through a link in a mail", async ({ page }) => {

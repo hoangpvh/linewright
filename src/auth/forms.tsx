@@ -64,8 +64,11 @@ export function SignInForm({ next: rawNext }: { next?: string }) {
             callbackURL: VERIFIED(next),
           });
           if (answer.error?.code === "EMAIL_NOT_VERIFIED") {
-            setUnverified(email);
-            return { ok: true, data: undefined };
+            const sent = await request(
+              authClient.sendVerificationEmail({ email, callbackURL: VERIFIED(next) }),
+            );
+            if (sent.ok) setUnverified(email);
+            return sent;
           }
           const result = await request(Promise.resolve(answer));
           if (result.ok) {

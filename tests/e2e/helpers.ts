@@ -2,13 +2,14 @@ import { type Browser, expect, type Locator, type Page } from "@playwright/test"
 
 const MAILBOX = process.env.MAILBOX_URL ?? "http://127.0.0.1:5645";
 
+export async function mailsTo(email: string, subject: string): Promise<{ ID: string }[]> {
+  const query = encodeURIComponent(`to:${email} subject:"${subject}"`);
+  return (await (await fetch(`${MAILBOX}/api/v1/search?query=${query}`)).json()).messages;
+}
+
 /** Follows the link in the newest mail to an address, as a person would. */
 export async function linkFromMail(email: string, subject: string): Promise<string> {
-  const find = async () => {
-    const query = encodeURIComponent(`to:${email} subject:"${subject}"`);
-    const list = await (await fetch(`${MAILBOX}/api/v1/search?query=${query}`)).json();
-    return list.messages[0]?.ID as string | undefined;
-  };
+  const find = async () => (await mailsTo(email, subject))[0]?.ID;
   await expect.poll(find, { message: `"${subject}" to ${email}` }).toBeTruthy();
   const mail = await (await fetch(`${MAILBOX}/api/v1/message/${await find()}`)).json();
   return mail.Text.match(/https?:\/\/\S+/)[0];
