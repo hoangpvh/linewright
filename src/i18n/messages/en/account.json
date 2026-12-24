@@ -1,0 +1,21 @@
+{
+  "title": "Your account",
+  "demo_title": "You are using a demo",
+  "demo_body": "A demo has no account. Everything in it is deleted after 24 hours. Create an account to keep your work.",
+  "profile": "Name and language",
+  "email": "Email",
+  "password": "Password",
+  "current": "Current password",
+  "new": "New password",
+  "change_password": "Change password",
+  "password_done": "Password changed. Other devices were signed out.",
+  "export": "Your data",
+  "export_note": "A JSON file with your profile, sign-ins and memberships. Admins can export a whole workshop from its settings.",
+  "export_button": "Download my data",
+  "delete": "Delete account",
+  "delete_note": "Your login is deleted at once and cannot be restored. Workshops keep their production records, but your name is removed from them.",
+  "delete_button": "Delete my account",
+  "delete_confirm": "Enter your password to confirm.",
+  "deleted_title": "Your account is deleted",
+  "deleted": "Thank you for trying it."
+}

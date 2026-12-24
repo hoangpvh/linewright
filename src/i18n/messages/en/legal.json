@@ -1,0 +1,67 @@
+{
+  "updated": "Last updated {date}",
+  "contact": "Questions or requests: {email}",
+  "privacy": {
+    "title": "Privacy policy",
+    "intro": "This page says what {product} stores, why, where, and how to get it out or have it deleted. {product} is run by one person, Pham Van Hoang, in Hanoi, Vietnam.",
+    "s1": {
+      "t": "What is stored",
+      "a": "Your account: name, email address, language, and a hash of your password. The password itself is never stored.",
+      "b": "Sign-ins: time, IP address and browser of each session, so that you can be kept signed in and abuse can be stopped.",
+      "c": "Workshop data: what you and your colleagues enter and scan. This includes the names and badge codes of operators, and which badge made which scan at what time.",
+      "d": "Error reports: the error, the page and the browser version. They do not contain form contents."
+    },
+    "s2": {
+      "t": "What it is used for",
+      "a": "Only to run the service: to sign you in, to show your workshop its own data, to send confirmation and password emails, and to find faults. There is no advertising, no tracking across sites, and nothing is sold."
+    },
+    "s3": {
+      "t": "If you enter data about your staff",
+      "a": "Your workshop decides which people to register and why. Tell them that their scans are recorded with their badge, and register no more than you need. A short name or a number is enough."
+    },
+    "s4": {
+      "t": "Where it is stored and who processes it",
+      "a": "Server: Fly.io, in Singapore. Database: Neon, in Singapore. Email: Resend. Error reports: Sentry. Encrypted backups: GitHub. Each of them only processes the data to provide its part."
+    },
+    "s5": {
+      "t": "How long it is kept",
+      "a": "Accounts and workshops: until you delete them. Demo workshops: 24 hours. Records of request limits, which contain IP addresses: one day after the last request. Encrypted backups: 14 days, so deleted data is gone from them after that time."
+    },
+    "s6": {
+      "t": "Your choices",
+      "a": "Download your personal data and delete your account on the account page. An admin can download or delete a whole workshop in its settings. If an account is deleted, the production records of its workshops remain, but without the name."
+    },
+    "s7": {
+      "t": "Cookies and storage on your device",
+      "a": "One cookie keeps you signed in, one remembers the language, and a paired tablet has one that identifies it. Station tablets also keep scans that were not sent yet, and a list of badges, so that they can work without a network. All of it is needed for the service, so there is no cookie banner."
+    }
+  },
+  "terms": {
+    "title": "Terms of use",
+    "intro": "These terms are short because the service is simple: {product} is a personal project by Pham Van Hoang, offered free of charge.",
+    "s1": {
+      "t": "What you get",
+      "a": "You may use the service for your workshop, for free, as it is. There is no agreed availability, response time or support. Test it with your own process before you rely on it, and keep a way to work without it."
+    },
+    "s2": {
+      "t": "What is not allowed",
+      "a": "Do not try to reach the data of other workshops, overload the service, or store unlawful content. Do not use it where a fault could endanger people, such as releasing medical or aviation products on its word alone."
+    },
+    "s3": {
+      "t": "Your data stays yours",
+      "a": "You keep all rights to what you enter. It is used only to run the service, as the <privacy>privacy policy</privacy> describes. You can export and delete it at any time."
+    },
+    "s4": {
+      "t": "Responsibility",
+      "a": "As far as the law allows, the operator is not liable for lost production, lost data or other damage from using a free service. Nothing here limits liability that the law does not allow to be limited."
+    },
+    "s5": {
+      "t": "Changes and ending",
+      "a": "If the service has to stop, account holders get an email at least 30 days before, so that they can export their data. An account that breaks these terms can be closed. Changes to these terms are announced on this page."
+    },
+    "s6": {
+      "t": "Law",
+      "a": "The law of Vietnam applies."
+    }
+  }
+}

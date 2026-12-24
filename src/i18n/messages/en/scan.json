@@ -1,0 +1,108 @@
+{
+  "reasons": {
+    "unknown_label": {
+      "title": "Unknown label",
+      "body": "No unit in this workshop has this serial number. Check that the label belongs to a released order."
+    },
+    "unknown_operator": {
+      "title": "Badge not valid",
+      "body": "This badge is unknown or was switched off. Scan another badge."
+    },
+    "unknown_order": {
+      "title": "Unknown order",
+      "body": "No released order has this code."
+    },
+    "unknown_lot": {
+      "title": "Unknown lot",
+      "body": "Register this lot in the office before using it."
+    },
+    "unknown_defect": {
+      "title": "Unknown defect code",
+      "body": "Choose a defect from the list."
+    },
+    "no_order_started": {
+      "title": "No order is running here",
+      "body": "Start order {order} at this station first."
+    },
+    "order_not_open": {
+      "title": "Order is not open",
+      "body": "Order {order} is finished or closed. Put the unit aside and ask the line leader."
+    },
+    "order_not_here": {
+      "title": "Order does not run here",
+      "body": "Order {order} has no step at this station."
+    },
+    "wrong_order": {
+      "title": "Wrong order",
+      "body": "This unit belongs to {order}. This station is running {running}."
+    },
+    "wrong_line": {
+      "title": "Wrong line",
+      "body": "Order {order} is built on line {line}."
+    },
+    "not_on_route": {
+      "title": "Wrong station",
+      "body": "Next step is {step}, at {stations}."
+    },
+    "already_done": {
+      "title": "Already done here",
+      "body": "{step} was already passed. Send the unit on."
+    },
+    "step_skipped": {
+      "title": "Step skipped",
+      "body": "{step} is not done yet. Take the unit back to {stations}.",
+      "silent": "Station {silent} is offline, so its scans may still be on the way."
+    },
+    "in_repair": {
+      "title": "Waiting for repair",
+      "body": "Take the unit to the repair bench. A line leader has to decide."
+    },
+    "scrapped": {
+      "title": "Scrapped unit",
+      "body": "This unit was scrapped. Remove it from the line."
+    },
+    "voided": {
+      "title": "Cancelled unit",
+      "body": "Order {order} was closed before this unit was started."
+    },
+    "completed": {
+      "title": "Already finished",
+      "body": "This unit has passed every step."
+    },
+    "material_missing": {
+      "title": "Load material first",
+      "body": "Scan the lot label of {item}, then scan the unit again."
+    },
+    "lot_blocked": {
+      "title": "Blocked lot",
+      "body": "Lot {lot} of {item} must not be used. Load another lot.",
+      "why": "Reason: {why}"
+    },
+    "lot_not_needed": {
+      "title": "Not used here",
+      "body": "{item} is not traced at this station."
+    },
+    "dismissed": {
+      "title": "Dismissed",
+      "body": "A line leader decided not to apply this scan."
+    },
+    "still_queued": {
+      "title": "Already scanned",
+      "body": "This unit is saved on the tablet and waits for the network."
+    },
+    "unknown_offline": {
+      "title": "Unknown label",
+      "body": "This label is in none of the orders open at this station."
+    },
+    "wrong_order_offline": {
+      "title": "Wrong order",
+      "body": "This unit belongs to {order}. This station is running {running}."
+    }
+  },
+  "types": {
+    "start_order": "Order start",
+    "load_lot": "Material loading",
+    "pass": "Pass",
+    "fail": "Defect"
+  }
+}

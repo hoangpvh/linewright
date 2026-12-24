@@ -1,0 +1,11 @@
+{
+  "nav": "Main",
+  "home": "Home page",
+  "footer": {
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "source": "Source code",
+    "pair": "Set up a tablet",
+    "note": "A personal project by Pham Van Hoang."
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "button": "Print",
+  "labels_title": "Labels for <code></code>",
+  "from": "From number",
+  "to": "To number",
+  "range_hint": "Up to 500 at once.",
+  "size": "Label size",
+  "sizes": {
+    "sheet": "A4 sheet, 3 × 8 labels (70 × 37 mm)",
+    "roll": "Label printer, 50 × 30 mm"
+  },
+  "symbol": "Code",
+  "symbols": {
+    "qr": "QR code",
+    "code128": "Barcode (Code 128)"
+  },
+  "apply": "Update preview",
+  "order_card": "Order card",
+  "order_card_note": "Scan at a station to start this order.",
+  "cards_title": "Scan cards",
+  "cards_note": "For stations where touching the screen is not practical, for example with gloves. Scan the unit, then the result.",
+  "pass": "Pass",
+  "badges_title": "Badges",
+  "badges_note": "Scan at a station to sign in there.",
+  "lot_title": "Label for lot <code></code>",
+  "copies": "Copies",
+  "nobody": "Nobody is active",
+  "back": "Back",
+  "page_note": "Print at 100 %, without scaling to fit.",
+  "count": "{n, plural, one {# label} other {# labels}}",
+  "instructions": "Scan the unit first, then one of these cards.",
+  "order_card_print": "Open the order card"
+}

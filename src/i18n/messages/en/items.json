@@ -1,0 +1,90 @@
+{
+  "title": "Products and materials",
+  "new": "New item",
+  "kinds": {
+    "product": "Product",
+    "subassembly": "Subassembly",
+    "material": "Material"
+  },
+  "tabs": {
+    "product": "Products",
+    "subassembly": "Subassemblies",
+    "material": "Materials"
+  },
+  "empty": {
+    "product": "No products yet",
+    "subassembly": "No subassemblies yet",
+    "material": "No materials yet"
+  },
+  "empty_note": {
+    "product": "A product is what leaves the line and carries a serial number.",
+    "subassembly": "A subassembly groups materials that go into a product together, such as a circuit board.",
+    "material": "Materials are the parts you buy. Lots of them can be traced to finished units."
+  },
+  "kind": "Type",
+  "unit_hint": "For example pcs, g or m.",
+  "unit_default": "pcs",
+  "rounding": "Order in steps of",
+  "rounding_hint": "Needs are rounded up to this. A reel of 100 screws: 100.",
+  "rework_limit": "Rework limit",
+  "rework_hint": "How often a unit may be repaired before it has to be scrapped.",
+  "create": "Add item",
+  "edit": "Edit details",
+  "archive": "Archive",
+  "archive_title": "Archive {code}?",
+  "archive_body": "It disappears from lists and new orders. History stays complete.",
+  "archived": "Archived",
+  "bom_version": "Bill of materials",
+  "route_lines": "Route on",
+  "version": "Version {n}",
+  "missing": "Missing",
+  "bom": {
+    "title": "Bill of materials",
+    "note": "What goes into one {code}. Saving makes a new version. Released orders keep theirs.",
+    "component": "Component",
+    "qty": "Quantity per piece",
+    "scrap": "Scrap %",
+    "add": "Add component",
+    "save": "Save as version {n}",
+    "empty": "No components yet.",
+    "choose": "Choose a component",
+    "need_items": "Add materials first, then list them here.",
+    "up": "Move up",
+    "down": "Move down",
+    "remove": "Remove row {n}",
+    "saved": "Version {n} is now active."
+  },
+  "need": {
+    "title": "What {qty} units need",
+    "note": "All levels multiplied out, scrap added, rounded up once at the end.",
+    "qty": "Units to build",
+    "show": "Calculate",
+    "exact": "In the units",
+    "rounded": "To prepare"
+  },
+  "route": {
+    "title": "Route",
+    "note": "The steps every unit passes in this order. Several stations at one step work in parallel.",
+    "line": "Line",
+    "step": "Step {n}",
+    "name": "Step name",
+    "kind": "Type",
+    "cycle": "Seconds per unit",
+    "stations": "Stations",
+    "materials": "Materials traced here",
+    "materials_none": "Save a bill of materials to choose from its materials.",
+    "materials_hint": "The station refuses to work without a loaded lot of these.",
+    "add": "Add step",
+    "save": "Save as version {n}",
+    "no_lines": "Add a line with stations first.",
+    "no_stations": "This line has no stations yet.",
+    "remove": "Remove step",
+    "up": "Move step up",
+    "down": "Move step down",
+    "empty": "No steps yet.",
+    "saved": "Version {n} is now active."
+  },
+  "used_in": "Used in",
+  "not_used": "Not part of any bill of materials yet.",
+  "lots": "Lots"
+}

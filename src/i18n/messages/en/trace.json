@@ -1,0 +1,42 @@
+{
+  "title": "Trace",
+  "note": "Find a unit, a material lot or an order by its code. A part of the code is enough.",
+  "label": "Code",
+  "button": "Search",
+  "nothing": "Nothing matches “{text}”",
+  "nothing_note": "Check for a typing mistake, or try a shorter part of the code.",
+  "groups": {
+    "unit": "Units",
+    "lot": "Material lots",
+    "order": "Orders"
+  },
+  "unit": {
+    "history": "History",
+    "materials": "Materials inside",
+    "no_materials": "No traced material yet.",
+    "no_history": "Not scanned yet.",
+    "started": "Started",
+    "finished": "Finished",
+    "reworked": "Repaired",
+    "times": "{n} of {limit} allowed",
+    "versions": "Materials and route",
+    "versions_value": "version {bom} and version {routing}",
+    "attempt": "attempt {n}",
+    "late": "sent later",
+    "late_hint": "Scanned while the station had no network or a slow one.",
+    "to_repair": "Send to repair",
+    "to_repair_title": "Send {serial} to repair",
+    "defect": "Defect",
+    "note": "Note",
+    "choose_defect": "Choose a defect"
+  },
+  "events": {
+    "pass": "Passed {step}",
+    "fail": "Defect at {step}: {defect}",
+    "rework": "Repaired, back to {step}",
+    "scrap": "Scrapped",
+    "void": "Cancelled with the order",
+    "refused": "Refused: {reason}",
+    "held": "On hold: {reason}"
+  }
+}

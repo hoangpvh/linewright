@@ -1,0 +1,33 @@
+{
+  "button": "In",
+  "labels_title": "Tem cho <code></code>",
+  "from": "Từ số",
+  "to": "Đến số",
+  "range_hint": "Tối đa 500 tem mỗi lần.",
+  "size": "Khổ tem",
+  "sizes": {
+    "sheet": "Tờ A4, 3 × 8 tem (70 × 37 mm)",
+    "roll": "Máy in tem, 50 × 30 mm"
+  },
+  "symbol": "Loại mã",
+  "symbols": {
+    "qr": "Mã QR",
+    "code128": "Mã vạch (Code 128)"
+  },
+  "apply": "Cập nhật bản xem trước",
+  "order_card": "Thẻ lệnh sản xuất",
+  "order_card_note": "Quét tại trạm để bắt đầu lệnh này.",
+  "cards_title": "Thẻ lệnh quét",
+  "cards_note": "Dành cho trạm khó chạm màn hình, ví dụ khi đeo găng. Quét sản phẩm, sau đó quét kết quả.",
+  "pass": "Đạt",
+  "badges_title": "Thẻ nhân viên",
+  "badges_note": "Quét tại trạm để đăng nhập ở đó.",
+  "lot_title": "Tem cho lô <code></code>",
+  "copies": "Số bản",
+  "nobody": "Không có ai đang làm việc",
+  "back": "Quay lại",
+  "page_note": "In ở tỷ lệ 100 %, không co giãn cho vừa trang.",
+  "count": "{n} tem",
+  "instructions": "Quét sản phẩm trước, rồi quét một trong các thẻ này.",
+  "order_card_print": "Mở phiếu lệnh"
+}

@@ -1,0 +1,108 @@
+{
+  "reasons": {
+    "unknown_label": {
+      "title": "Tem không có trong hệ thống",
+      "body": "Không có sản phẩm nào của xưởng mang số sê-ri này. Kiểm tra xem tem có thuộc lệnh đã phát hành không."
+    },
+    "unknown_operator": {
+      "title": "Thẻ không hợp lệ",
+      "body": "Thẻ này không có trong hệ thống hoặc đã bị khoá. Hãy quét thẻ khác."
+    },
+    "unknown_order": {
+      "title": "Không có lệnh này",
+      "body": "Không có lệnh nào đã phát hành mang mã này."
+    },
+    "unknown_lot": {
+      "title": "Không có lô này",
+      "body": "Hãy đăng ký lô này ở văn phòng trước khi dùng."
+    },
+    "unknown_defect": {
+      "title": "Mã lỗi không đúng",
+      "body": "Hãy chọn một lỗi trong danh sách."
+    },
+    "no_order_started": {
+      "title": "Trạm chưa chạy lệnh nào",
+      "body": "Hãy bắt đầu lệnh {order} tại trạm này trước."
+    },
+    "order_not_open": {
+      "title": "Lệnh không mở",
+      "body": "Lệnh {order} đã hoàn thành hoặc đã đóng. Để riêng sản phẩm và hỏi chuyền trưởng."
+    },
+    "order_not_here": {
+      "title": "Lệnh không chạy ở trạm này",
+      "body": "Lệnh {order} không có công đoạn nào ở trạm này."
+    },
+    "wrong_order": {
+      "title": "Sai lệnh",
+      "body": "Sản phẩm này thuộc lệnh {order}. Trạm đang chạy lệnh {running}."
+    },
+    "wrong_line": {
+      "title": "Sai chuyền",
+      "body": "Lệnh {order} được sản xuất ở chuyền {line}."
+    },
+    "not_on_route": {
+      "title": "Sai trạm",
+      "body": "Công đoạn tiếp theo là {step}, tại trạm {stations}."
+    },
+    "already_done": {
+      "title": "Đã làm ở trạm này",
+      "body": "{step} đã đạt trước đó. Chuyển sản phẩm đi tiếp."
+    },
+    "step_skipped": {
+      "title": "Bỏ sót công đoạn",
+      "body": "{step} chưa làm. Đưa sản phẩm về trạm {stations}.",
+      "silent": "Trạm {silent} đang mất kết nối nên lượt quét ở đó có thể chưa về tới."
+    },
+    "in_repair": {
+      "title": "Đang chờ sửa",
+      "body": "Đưa sản phẩm đến bàn sửa chữa. Chuyền trưởng sẽ quyết định."
+    },
+    "scrapped": {
+      "title": "Sản phẩm đã loại",
+      "body": "Sản phẩm này đã bị loại bỏ. Đưa ra khỏi chuyền."
+    },
+    "voided": {
+      "title": "Sản phẩm đã huỷ",
+      "body": "Lệnh {order} đã đóng trước khi làm sản phẩm này."
+    },
+    "completed": {
+      "title": "Đã hoàn thành",
+      "body": "Sản phẩm này đã qua mọi công đoạn."
+    },
+    "material_missing": {
+      "title": "Cần nạp vật tư trước",
+      "body": "Quét tem lô của {item}, sau đó quét lại sản phẩm."
+    },
+    "lot_blocked": {
+      "title": "Lô đang bị chặn",
+      "body": "Không được dùng lô {lot} của {item}. Hãy nạp lô khác.",
+      "why": "Lý do: {why}"
+    },
+    "lot_not_needed": {
+      "title": "Không dùng ở trạm này",
+      "body": "{item} không được truy xuất ở trạm này."
+    },
+    "dismissed": {
+      "title": "Đã bỏ qua",
+      "body": "Chuyền trưởng đã quyết định không áp dụng lượt quét này."
+    },
+    "still_queued": {
+      "title": "Đã quét rồi",
+      "body": "Sản phẩm này đã được lưu trên máy và đang chờ có mạng."
+    },
+    "unknown_offline": {
+      "title": "Tem không có trong hệ thống",
+      "body": "Tem này không thuộc lệnh nào đang mở tại trạm."
+    },
+    "wrong_order_offline": {
+      "title": "Sai lệnh",
+      "body": "Sản phẩm này thuộc lệnh {order}. Trạm đang chạy lệnh {running}."
+    }
+  },
+  "types": {
+    "start_order": "Bắt đầu lệnh",
+    "load_lot": "Nạp vật tư",
+    "pass": "Đạt",
+    "fail": "Lỗi"
+  }
+}

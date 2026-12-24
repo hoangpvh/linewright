@@ -1,3 +1,4 @@
+import { expectedOutput, onBreak, type ShiftWindow } from "./shift";
 export type StationSignal = "running" | "stalled" | "starved" | "offline" | "idle";
 
 export const OFFLINE_AFTER_MS = 60_000;
@@ -66,3 +67,49 @@ export type BoardSnapshot = {
     scrapped: number;
   }[];
 };
+
+/** How the output compares with the plan at this moment. Null when no shift is running. */
+export function expectedNow(
+  { shift, at }: Pick<BoardSnapshot, "shift"> & { at: number },
+  now = at,
+): number | null {
+  if (!shift || now >= shift.end) return null;
+  return expectedOutput(shiftWindow(shift), shift.target, new Date(now));
+}
+
+export function shiftWindow(shift: NonNullable<BoardSnapshot["shift"]>): ShiftWindow {
+  return {
+    shiftId: "",
+    name: shift.name,
+    start: new Date(shift.start),
+    end: new Date(shift.end),
+    breakStart: shift.breakStart ? new Date(shift.breakStart) : null,
+    breakEnd: shift.breakEnd ? new Date(shift.breakEnd) : null,
+    running: true,
+  };
+}
+
+export function stationSignals(board: BoardSnapshot, now: number): Map<string, StationSignal> {
+  const window = board.shift && shiftWindow(board.shift);
+  const signal = (station: BoardStation) =>
+    stationSignal({
+      now,
+      shiftRunning: Boolean(window && now < window.end.getTime()),
+      onBreak: Boolean(window && onBreak(window, new Date(now))),
+      countFrom: window
+        ? Math.max(
+            window.start.getTime(),
+            window.breakEnd && now >= window.breakEnd.getTime() ? window.breakEnd.getTime() : 0,
+          )
+        : now,
+      waiting: station.waiting,
+      lastScanAt: station.lastScanAt,
+      terminalSeenAt: station.terminalSeenAt,
+      stallMinutes: board.line.stallMinutes,
+    });
+  return new Map(board.stations.map((station) => [station.id, signal(station)]));
+}
+
+export function yieldPercent(good: number, all: number): number | null {
+  return all ? Math.round((1000 * good) / all) / 10 : null;
+}

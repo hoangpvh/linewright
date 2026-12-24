@@ -1,0 +1,21 @@
+{
+  "required": "Fill this in.",
+  "too_long": "Use at most {max} characters.",
+  "code": "Use letters A–Z, digits, dot, dash or underscore, up to 32 characters.",
+  "choose": "Choose an option.",
+  "whole": "Enter a whole number.",
+  "too_small": "Enter {min} or more.",
+  "too_big": "Enter {max} or less.",
+  "too_big_plain": "This number is too large.",
+  "decimal": "Enter a number such as 2 or 0.5.",
+  "above_zero": "Enter a number above zero.",
+  "date": "Choose a date.",
+  "time": "Enter a time such as 08:00.",
+  "email": "Enter an email address such as name@example.com.",
+  "password_short": "Use at least 10 characters.",
+  "password_long": "Use at most 128 characters.",
+  "timezone": "Choose a time zone from the list.",
+  "break_outside": "The break must lie inside the shift.",
+  "same_time": "The shift must end at a different time than it starts.",
+  "invalid": "This value is not valid."
+}

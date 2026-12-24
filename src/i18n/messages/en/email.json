@@ -1,0 +1,14 @@
+{
+  "verify": {
+    "subject": "Confirm your email for {product}",
+    "body": "Confirm this email address to start using {product}. The link works for one hour.",
+    "button": "Confirm email",
+    "ignore": "If you did not create an account, ignore this message."
+  },
+  "reset": {
+    "subject": "Set a new password for {product}",
+    "body": "Someone asked to set a new password for your {product} account. The link works for one hour.",
+    "button": "Set a new password",
+    "ignore": "If this was not you, ignore this message. Your password stays the same."
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "meta_title": "Theo dõi sản xuất cho xưởng lắp ráp điện tử nhỏ",
+  "meta_description": "Phát hành lệnh sản xuất, quét sản phẩm qua từng trạm, chặn bỏ sót công đoạn, truy xuất từng lô và theo dõi chuyền trực tiếp. Chạy được khi mất mạng.",
+  "title": "Không sản phẩm nào rời chuyền khi còn thiếu công đoạn.",
+  "lead": "{product} theo dõi lắp ráp điện tử theo từng sản phẩm. Người vận hành quét mã tại mỗi trạm. Hệ thống chặn thao tác sai thứ tự, ghi nhớ lô vật tư nào nằm trong sản phẩm nào và hiển thị cả chuyền trên một màn hình.",
+  "demo": "Mở xưởng demo",
+  "demo_busy": "Đang dựng xưởng…",
+  "demo_note": "Không cần đăng ký. Bản riêng của bạn với dữ liệu giả lập, tự xoá sau 24 giờ.",
+  "sign_up": "Tạo tài khoản",
+  "sign_in": "Đăng nhập",
+  "workshops": "Xưởng của bạn",
+  "try": {
+    "title": "Thử bỏ qua một trạm",
+    "note": "Sản phẩm này phải qua bốn công đoạn theo thứ tự. Hãy quét ở bất kỳ trạm nào: đây chính là bộ quy tắc mà các trạm sử dụng.",
+    "scan_at": "Quét tại {station}",
+    "reset": "Làm lại với sản phẩm mới",
+    "idle": "Sẵn sàng. Hãy quét sản phẩm tại một trạm.",
+    "passed": "Đạt: {step}",
+    "next": "Tiếp theo: {step} tại {stations}",
+    "finished": "Hoàn thành. Mọi công đoạn đều đã được ghi lại.",
+    "steps": {
+      "s10": "Lắp bo mạch",
+      "s20": "Lắp hoàn thiện",
+      "s30": "Kiểm tra chức năng",
+      "s40": "Đóng gói"
+    }
+  },
+  "questions": {
+    "title": "Bốn câu hỏi chuyền trưởng hỏi cả ngày",
+    "q1": {
+      "q": "Có kịp kế hoạch không?",
+      "a": "Bảng trực tiếp so sản lượng với mức cần đạt tại thời điểm hiện tại, đã trừ giờ nghỉ. Trạm có hàng chờ mà ngừng quét sẽ bị đánh dấu là đứng."
+    },
+    "q2": {
+      "q": "Sản phẩm này đã thực sự qua đủ công đoạn chưa?",
+      "a": "Bỏ sót công đoạn, quét lặp, sai lệnh hay sản phẩm đang chờ sửa đều bị chặn ngay khi quét, kèm một câu hướng dẫn phải làm gì."
+    },
+    "q3": {
+      "q": "Sản phẩm nào dùng phải lô lỗi?",
+      "a": "Chặn một lô là các trạm ngừng nhận ngay. Trang của lô liệt kê mọi sản phẩm đã dùng lô đó."
+    },
+    "q4": {
+      "q": "Mất Wi-Fi thì sao?",
+      "a": "Các trạm vẫn quét bình thường. Khi có mạng lại, mỗi lượt quét được áp dụng đúng một lần và đúng thứ tự, kể cả khi nhiều trạm cùng mất mạng."
+    }
+  },
+  "shots": {
+    "board": "Bảng trực tiếp của chuyền trên màn hình treo tường",
+    "station": "Màn hình trạm từ chối sản phẩm bị bỏ sót công đoạn",
+    "trace": "Toàn bộ lịch sử của một sản phẩm",
+    "offline": "Trạm vẫn làm việc khi không có mạng"
+  },
+  "needs": {
+    "title": "Cần gì để bắt đầu",
+    "n1": "Một máy tính bảng hoặc điện thoại tại mỗi trạm. Dùng camera để đọc tem hoặc cắm đầu quét USB.",
+    "n2": "Một máy in bất kỳ để in tem sê-ri và thẻ người vận hành.",
+    "n3": "Định mức vật tư và thứ tự các trạm của bạn. Có sẵn một sản phẩm mẫu."
+  },
+  "scope": {
+    "title": "Những gì không làm",
+    "body": "Không quản lý tồn kho, mua hàng hay chi phí và không kết nối với máy móc. Đây là dự án cá nhân, dùng miễn phí và không kèm cam kết dịch vụ."
+  }
+}

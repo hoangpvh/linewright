@@ -184,6 +184,7 @@ export type Person = {
   role: Role;
   badgeCode: string;
   active: boolean;
+  hasLogin: boolean;
   email: string | null;
   invited: boolean;
 };
@@ -192,7 +193,7 @@ export async function listPeople(tx: Tx): Promise<Person[]> {
   return rows<Person>(
     tx,
     sql`
-    select m.id, m.name, m.role, m.badge_code as "badgeCode", m.active,
+    select m.id, m.name, m.role, m.badge_code as "badgeCode", m.active, m.user_id is not null as "hasLogin",
       case when u.is_anonymous then null else u.email end as email,
       exists (select 1 from invite i where i.member_id = m.id and i.accepted_at is null and i.expires_at > now()) as invited
     from member m left join "user" u on u.id = m.user_id

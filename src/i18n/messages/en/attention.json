@@ -1,0 +1,16 @@
+{
+  "title": "Scan issues",
+  "note": "Scans that an operator saw as saved, but that could not be applied when they reached the server.",
+  "empty": "No scan issues",
+  "empty_note": "Every scan that was made has been applied or refused at the station.",
+  "held": "On hold",
+  "held_note": "Applied by itself as soon as the missing scan arrives.",
+  "refused": "Not applied",
+  "where": "{type} at {station}, {when}",
+  "by": "by {name}",
+  "handled": "Mark as handled",
+  "dismiss": "Give up on it",
+  "dismiss_title": "Give up on this scan?",
+  "dismiss_body": "It will not be applied, even if the missing scan still arrives. The unit has to be scanned again.",
+  "unit": "See the unit"
+}

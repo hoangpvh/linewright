@@ -1,5 +1,6 @@
 import "server-only";
 import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
+import type { Shift } from "@/domain/shift";
 import { type Actor, record } from "../audit";
 import { db, inWorkspace, rows, type Tx } from "../db/client";
 import { line, pairingCode, shift, station, terminal } from "../db/schema";
@@ -96,6 +97,10 @@ export async function archiveStation(tx: Tx, actor: Actor, id: string): Promise<
     .set({ revokedAt: new Date() })
     .where(and(eq(terminal.stationId, id), isNull(terminal.revokedAt)));
   await record(tx, actor, "station.archive", archived.code);
+}
+
+export function listShifts(tx: Tx): Promise<Shift[]> {
+  return tx.select().from(shift).orderBy(shift.startMinute, shift.name);
 }
 
 export type ShiftInput = {

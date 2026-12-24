@@ -1,0 +1,16 @@
+{
+  "title": "Lượt quét cần xử lý",
+  "note": "Các lượt quét mà người vận hành đã thấy báo lưu nhưng không áp dụng được khi tới máy chủ.",
+  "empty": "Không có lượt quét cần xử lý",
+  "empty_note": "Mọi lượt quét đã được áp dụng hoặc đã bị từ chối ngay tại trạm.",
+  "held": "Đang giữ lại",
+  "held_note": "Sẽ tự áp dụng khi lượt quét còn thiếu về tới.",
+  "refused": "Không áp dụng",
+  "where": "{type} tại {station}, {when}",
+  "by": "bởi {name}",
+  "handled": "Đánh dấu đã xử lý",
+  "dismiss": "Bỏ qua",
+  "dismiss_title": "Bỏ qua lượt quét này?",
+  "dismiss_body": "Lượt quét sẽ không được áp dụng, kể cả khi lượt quét còn thiếu về tới. Sản phẩm phải được quét lại.",
+  "unit": "Xem sản phẩm"
+}

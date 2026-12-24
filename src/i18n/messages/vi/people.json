@@ -1,0 +1,30 @@
+{
+  "title": "Nhân sự",
+  "note": "Người vận hành chỉ cần thẻ. Nhân viên văn phòng và chuyền trưởng có thể có thêm tài khoản đăng nhập.",
+  "new": "Thêm người",
+  "edit": "Sửa {name}",
+  "role": "Vai trò",
+  "badge": "Mã thẻ",
+  "badge_hint": "Để trống để tạo tự động.",
+  "active": "Đang làm việc",
+  "active_hint": "Tắt khi có người nghỉ việc. Thẻ và tài khoản của họ ngừng hoạt động ngay.",
+  "inactive": "Đã tắt",
+  "login": "Đăng nhập",
+  "no_login": "Chỉ có thẻ",
+  "invited": "Đã mời",
+  "demo_login": "Khách dùng thử",
+  "invite": "Mời",
+  "invite_again": "Mời lại",
+  "invite_title": "Mời {name}",
+  "invite_body": "Hãy tự gửi liên kết này, ví dụ qua email hoặc tin nhắn. Liên kết dùng được một lần trong 7 ngày. Ai có liên kết đều vào được với vai trò {role}.",
+  "invite_link": "Liên kết mời",
+  "roles_title": "Quyền của từng vai trò",
+  "roles": {
+    "admin": "Mọi việc, gồm nhân sự, thiết bị, xuất dữ liệu và xoá.",
+    "planner": "Sản phẩm, chuyền và trạm, lệnh sản xuất và lô vật tư.",
+    "line_leader": "Quyết định sửa chữa, lượt quét cần xử lý, lô vật tư và máy tính bảng.",
+    "operator": "Quét tại trạm bằng thẻ. Nếu có tài khoản: chỉ xem."
+  },
+  "print": "In thẻ",
+  "you": "bạn"
+}

@@ -1,6 +1,6 @@
-import type en from "@/i18n/messages/en.json";
+import type { Messages } from "@/i18n/locales";
 
-export type ErrorKey = keyof (typeof en)["errors"];
+export type ErrorKey = keyof Messages["errors"];
 
 /** An expected refusal that is shown to the person, in their language. Anything else is a bug. */
 export class Refusal extends Error {

@@ -1,0 +1,42 @@
+{
+  "title": "Truy xuất",
+  "note": "Tìm sản phẩm, lô vật tư hoặc lệnh theo mã. Chỉ cần một phần mã.",
+  "label": "Mã",
+  "button": "Tìm",
+  "nothing": "Không có kết quả cho “{text}”",
+  "nothing_note": "Hãy kiểm tra lỗi gõ hoặc thử một phần ngắn hơn của mã.",
+  "groups": {
+    "unit": "Sản phẩm",
+    "lot": "Lô vật tư",
+    "order": "Lệnh sản xuất"
+  },
+  "unit": {
+    "history": "Lịch sử",
+    "materials": "Vật tư bên trong",
+    "no_materials": "Chưa có vật tư truy xuất.",
+    "no_history": "Chưa được quét.",
+    "started": "Bắt đầu",
+    "finished": "Hoàn thành",
+    "reworked": "Đã sửa",
+    "times": "{n} trên {limit} lần cho phép",
+    "versions": "Vật tư và quy trình",
+    "versions_value": "phiên bản {bom} và phiên bản {routing}",
+    "attempt": "lần {n}",
+    "late": "gửi sau",
+    "late_hint": "Được quét khi trạm mất mạng hoặc mạng chậm.",
+    "to_repair": "Chuyển sửa chữa",
+    "to_repair_title": "Chuyển {serial} sang sửa chữa",
+    "defect": "Lỗi",
+    "note": "Ghi chú",
+    "choose_defect": "Chọn lỗi"
+  },
+  "events": {
+    "pass": "Đạt {step}",
+    "fail": "Lỗi ở {step}: {defect}",
+    "rework": "Đã sửa, trả về {step}",
+    "scrap": "Loại bỏ",
+    "void": "Huỷ cùng lệnh",
+    "refused": "Bị từ chối: {reason}",
+    "held": "Đang giữ lại: {reason}"
+  }
+}

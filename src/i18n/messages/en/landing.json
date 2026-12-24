@@ -1,0 +1,63 @@
+{
+  "meta_title": "Production tracking for small electronics workshops",
+  "meta_description": "Release work orders, scan units station by station, catch skipped steps, trace every lot and watch the line live. Works offline.",
+  "title": "No unit leaves the line with a step missing.",
+  "lead": "{product} tracks electronics assembly unit by unit. Operators scan at each station. The system refuses what is out of order, remembers which lot went into which unit, and shows the whole line on one screen.",
+  "demo": "Open a demo workshop",
+  "demo_busy": "Building your workshop…",
+  "demo_note": "No sign-up. A private copy with made-up data, deleted after 24 hours.",
+  "sign_up": "Create an account",
+  "sign_in": "Sign in",
+  "workshops": "Your workshops",
+  "try": {
+    "title": "Try to skip a station",
+    "note": "This unit has to pass four steps in order. Scan it anywhere you like: these are the same rules the stations use.",
+    "scan_at": "Scan at {station}",
+    "reset": "Start with a new unit",
+    "idle": "Ready. Scan the unit at a station.",
+    "passed": "Passed: {step}",
+    "next": "Next: {step} at {stations}",
+    "finished": "Finished. Every step is on record.",
+    "steps": {
+      "s10": "Board assembly",
+      "s20": "Final assembly",
+      "s30": "Function test",
+      "s40": "Packing"
+    }
+  },
+  "questions": {
+    "title": "Four questions a line leader asks all day",
+    "q1": {
+      "q": "Are we on pace?",
+      "a": "The live board compares output with where the shift should be by now, breaks included. A station that has work waiting but stops scanning is marked as stalled."
+    },
+    "q2": {
+      "q": "Did this unit really pass every step?",
+      "a": "Skipped steps, repeats, wrong orders and units in repair are refused at the scan, with one sentence on what to do instead."
+    },
+    "q3": {
+      "q": "Which units got the bad lot?",
+      "a": "Block a lot and stations stop accepting it at once. The lot page lists every unit that already contains it."
+    },
+    "q4": {
+      "q": "What happens when the Wi-Fi drops?",
+      "a": "Stations keep scanning. When the network returns, every scan is applied exactly once and in the right order, even when several stations were offline."
+    }
+  },
+  "shots": {
+    "board": "The live board of a line on a wall screen",
+    "station": "A station screen refusing a unit that skipped a step",
+    "trace": "The full history of one unit",
+    "offline": "A station that keeps working without a network"
+  },
+  "needs": {
+    "title": "What it takes to start",
+    "n1": "A tablet or phone at each station. The camera reads the labels, or plug in a USB scanner.",
+    "n2": "Any printer for the serial labels and operator badges.",
+    "n3": "Your bill of materials and the order of your stations. An example product is included."
+  },
+  "scope": {
+    "title": "What it does not do",
+    "body": "It does not manage stock, purchasing or costs, and it does not talk to machines. It is a personal project, free to use, without a service guarantee."
+  }
+}

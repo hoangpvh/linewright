@@ -1,0 +1,21 @@
+{
+  "title": "Tài khoản của bạn",
+  "demo_title": "Bạn đang dùng thử",
+  "demo_body": "Bản demo không có tài khoản. Mọi dữ liệu sẽ bị xoá sau 24 giờ. Hãy tạo tài khoản để lưu công việc của bạn.",
+  "profile": "Tên và ngôn ngữ",
+  "email": "Email",
+  "password": "Mật khẩu",
+  "current": "Mật khẩu hiện tại",
+  "new": "Mật khẩu mới",
+  "change_password": "Đổi mật khẩu",
+  "password_done": "Đã đổi mật khẩu. Các thiết bị khác đã bị đăng xuất.",
+  "export": "Dữ liệu của bạn",
+  "export_note": "Tệp JSON gồm hồ sơ, các phiên đăng nhập và vai trò trong từng xưởng. Quản trị viên có thể xuất dữ liệu cả xưởng trong phần cài đặt của xưởng.",
+  "export_button": "Tải dữ liệu của tôi",
+  "delete": "Xoá tài khoản",
+  "delete_note": "Tài khoản bị xoá ngay và không khôi phục được. Xưởng vẫn giữ hồ sơ sản xuất nhưng tên của bạn sẽ bị gỡ khỏi đó.",
+  "delete_button": "Xoá tài khoản của tôi",
+  "delete_confirm": "Nhập mật khẩu để xác nhận.",
+  "deleted_title": "Tài khoản của bạn đã được xoá",
+  "deleted": "Cảm ơn bạn đã dùng thử."
+}

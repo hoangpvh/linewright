@@ -1,0 +1,15 @@
+{
+  "title": "Settings",
+  "workshop": "Workshop",
+  "example": "Example data",
+  "export": "Export",
+  "export_note": "One JSON file with every record of this workshop, taken at one moment. Secrets of tablets are left out.",
+  "export_button": "Download everything",
+  "log": "Audit log",
+  "log_note": "Every change made in the office, with name and time. It cannot be edited.",
+  "log_open": "Open the log",
+  "delete": "Delete workshop",
+  "delete_note": "Deletes all orders, units, scans and people of this workshop for everyone. There is no way back. Export first if you may need the data.",
+  "delete_confirm": "Type {name} to confirm",
+  "delete_button": "Delete this workshop"
+}

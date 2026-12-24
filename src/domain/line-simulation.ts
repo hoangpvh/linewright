@@ -30,7 +30,7 @@ type Options = {
   random: () => number;
 };
 
-const FAIL_RATE: Record<StepKind, number> = { process: 0.008, inspect: 0.035 };
+const FAIL_RATE: Record<StepKind, number> = { process: 0.012, inspect: 0.055 };
 const SCRAP_SHARE = 0.12;
 const MINUTE = 60_000;
 

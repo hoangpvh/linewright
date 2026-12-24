@@ -1,0 +1,14 @@
+{
+  "title": "Xưởng của bạn",
+  "empty_title": "Tạo xưởng đầu tiên của bạn",
+  "empty": "Mỗi xưởng chứa chuyền, sản phẩm, lệnh sản xuất và nhân sự của bạn. Người ngoài không xem được gì trong đó.",
+  "new": "Xưởng mới",
+  "name": "Tên xưởng",
+  "name_hint": "Hiển thị trên tem, thẻ và bảng trực tiếp.",
+  "timezone": "Múi giờ",
+  "timezone_hint": "Ca làm việc và báo cáo theo múi giờ này.",
+  "create": "Tạo xưởng",
+  "creating": "Đang tạo…",
+  "demo_note": "Demo, tự xoá sau 24 giờ",
+  "account": "Tài khoản của bạn"
+}

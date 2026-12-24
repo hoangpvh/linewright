@@ -1,0 +1,15 @@
+{
+  "title": "Cài đặt",
+  "workshop": "Xưởng",
+  "example": "Dữ liệu mẫu",
+  "export": "Xuất dữ liệu",
+  "export_note": "Một tệp JSON gồm mọi bản ghi của xưởng tại cùng một thời điểm. Không kèm khoá bí mật của máy tính bảng.",
+  "export_button": "Tải toàn bộ",
+  "log": "Nhật ký thay đổi",
+  "log_note": "Mọi thay đổi ở văn phòng, kèm tên và thời gian. Không thể chỉnh sửa.",
+  "log_open": "Mở nhật ký",
+  "delete": "Xoá xưởng",
+  "delete_note": "Xoá toàn bộ lệnh, sản phẩm, lượt quét và nhân sự của xưởng đối với mọi người. Không thể khôi phục. Hãy xuất dữ liệu trước nếu có thể cần.",
+  "delete_confirm": "Gõ {name} để xác nhận",
+  "delete_button": "Xoá xưởng này"
+}

@@ -1,0 +1,21 @@
+{
+  "required": "Cần điền ô này.",
+  "too_long": "Tối đa {max} ký tự.",
+  "code": "Chỉ dùng chữ A–Z không dấu, số, dấu chấm, gạch ngang, gạch dưới, tối đa 32 ký tự.",
+  "choose": "Hãy chọn một mục.",
+  "whole": "Nhập số nguyên.",
+  "too_small": "Nhập từ {min} trở lên.",
+  "too_big": "Nhập tối đa {max}.",
+  "too_big_plain": "Số này quá lớn.",
+  "decimal": "Nhập một số, ví dụ 2 hoặc 0,5.",
+  "above_zero": "Nhập số lớn hơn 0.",
+  "date": "Hãy chọn ngày.",
+  "time": "Nhập giờ, ví dụ 08:00.",
+  "email": "Nhập email, ví dụ ten@example.com.",
+  "password_short": "Dùng ít nhất 10 ký tự.",
+  "password_long": "Dùng tối đa 128 ký tự.",
+  "timezone": "Chọn múi giờ trong danh sách.",
+  "break_outside": "Giờ nghỉ phải nằm trong ca.",
+  "same_time": "Giờ kết thúc phải khác giờ bắt đầu.",
+  "invalid": "Giá trị này không hợp lệ."
+}

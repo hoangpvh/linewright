@@ -1,0 +1,67 @@
+{
+  "updated": "Cập nhật lần cuối {date}",
+  "contact": "Câu hỏi hoặc yêu cầu: {email}",
+  "privacy": {
+    "title": "Chính sách quyền riêng tư",
+    "intro": "Trang này cho biết {product} lưu những gì, để làm gì, ở đâu, và cách lấy ra hoặc yêu cầu xoá. {product} do một cá nhân, Phạm Văn Hoàng, vận hành tại Hà Nội, Việt Nam.",
+    "s1": {
+      "t": "Những gì được lưu",
+      "a": "Tài khoản của bạn: tên, địa chỉ email, ngôn ngữ và bản băm của mật khẩu. Mật khẩu gốc không bao giờ được lưu.",
+      "b": "Các phiên đăng nhập: thời gian, địa chỉ IP và trình duyệt, để duy trì đăng nhập và ngăn lạm dụng.",
+      "c": "Dữ liệu xưởng: những gì bạn và đồng nghiệp nhập và quét. Trong đó có tên và mã thẻ của người vận hành, cùng thông tin thẻ nào quét sản phẩm nào vào lúc nào.",
+      "d": "Báo cáo lỗi: nội dung lỗi, trang và phiên bản trình duyệt. Không chứa nội dung biểu mẫu."
+    },
+    "s2": {
+      "t": "Dùng để làm gì",
+      "a": "Chỉ để vận hành dịch vụ: đăng nhập, hiển thị dữ liệu của xưởng cho chính xưởng đó, gửi email xác nhận và mật khẩu, tìm lỗi. Không quảng cáo, không theo dõi qua các trang khác và không bán dữ liệu."
+    },
+    "s3": {
+      "t": "Nếu bạn nhập dữ liệu về nhân viên",
+      "a": "Xưởng của bạn quyết định đăng ký ai và vì sao. Hãy cho họ biết lượt quét được ghi kèm thẻ của họ, và chỉ đăng ký thông tin cần thiết. Tên ngắn hoặc một con số là đủ."
+    },
+    "s4": {
+      "t": "Lưu ở đâu và ai xử lý",
+      "a": "Máy chủ: Fly.io, tại Singapore. Cơ sở dữ liệu: Neon, tại Singapore. Email: Resend. Báo cáo lỗi: Sentry. Bản sao lưu đã mã hoá: GitHub. Mỗi bên chỉ xử lý dữ liệu để cung cấp phần việc của mình."
+    },
+    "s5": {
+      "t": "Lưu trong bao lâu",
+      "a": "Tài khoản và xưởng: đến khi bạn xoá. Xưởng demo: 24 giờ. Bản ghi giới hạn truy cập có chứa địa chỉ IP: một ngày sau yêu cầu cuối. Bản sao lưu đã mã hoá: 14 ngày, sau đó dữ liệu đã xoá cũng biến mất khỏi bản sao lưu."
+    },
+    "s6": {
+      "t": "Lựa chọn của bạn",
+      "a": "Tải dữ liệu cá nhân và xoá tài khoản ở trang tài khoản. Quản trị viên có thể tải hoặc xoá cả xưởng trong phần cài đặt. Khi một tài khoản bị xoá, hồ sơ sản xuất của xưởng vẫn còn nhưng không kèm tên."
+    },
+    "s7": {
+      "t": "Cookie và dữ liệu trên thiết bị",
+      "a": "Một cookie giữ đăng nhập, một cookie nhớ ngôn ngữ, và máy tính bảng đã ghép nối có một cookie nhận diện. Máy ở trạm còn lưu các lượt quét chưa gửi và danh sách thẻ để làm việc khi mất mạng. Tất cả đều cần cho dịch vụ nên không có thông báo cookie."
+    }
+  },
+  "terms": {
+    "title": "Điều khoản sử dụng",
+    "intro": "Điều khoản ngắn gọn vì dịch vụ đơn giản: {product} là dự án cá nhân của Phạm Văn Hoàng, cung cấp miễn phí.",
+    "s1": {
+      "t": "Bạn nhận được gì",
+      "a": "Bạn được dùng dịch vụ cho xưởng của mình, miễn phí, theo hiện trạng. Không cam kết về thời gian hoạt động, thời gian phản hồi hay hỗ trợ. Hãy thử với quy trình của bạn trước khi dựa vào nó, và luôn có cách làm việc khi không có nó."
+    },
+    "s2": {
+      "t": "Những gì không được làm",
+      "a": "Không tìm cách truy cập dữ liệu của xưởng khác, gây quá tải hoặc lưu nội dung trái pháp luật. Không dùng ở nơi mà sự cố có thể gây nguy hiểm cho con người, ví dụ xuất xưởng thiết bị y tế hoặc hàng không chỉ dựa vào hệ thống này."
+    },
+    "s3": {
+      "t": "Dữ liệu vẫn là của bạn",
+      "a": "Bạn giữ mọi quyền đối với dữ liệu mình nhập. Dữ liệu chỉ được dùng để vận hành dịch vụ như mô tả trong <privacy>chính sách quyền riêng tư</privacy>. Bạn có thể xuất và xoá bất cứ lúc nào."
+    },
+    "s4": {
+      "t": "Trách nhiệm",
+      "a": "Trong phạm vi pháp luật cho phép, người vận hành không chịu trách nhiệm về thiệt hại sản xuất, mất dữ liệu hay thiệt hại khác khi dùng dịch vụ miễn phí. Điều khoản này không giới hạn những trách nhiệm mà pháp luật không cho phép giới hạn."
+    },
+    "s5": {
+      "t": "Thay đổi và chấm dứt",
+      "a": "Nếu dịch vụ phải dừng, chủ tài khoản sẽ nhận email trước ít nhất 30 ngày để kịp xuất dữ liệu. Tài khoản vi phạm điều khoản có thể bị đóng. Thay đổi về điều khoản được thông báo tại trang này."
+    },
+    "s6": {
+      "t": "Luật áp dụng",
+      "a": "Áp dụng pháp luật Việt Nam."
+    }
+  }
+}

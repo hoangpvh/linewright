@@ -1,0 +1,14 @@
+{
+  "verify": {
+    "subject": "Xác nhận email cho {product}",
+    "body": "Hãy xác nhận địa chỉ email này để bắt đầu dùng {product}. Liên kết có hiệu lực trong một giờ.",
+    "button": "Xác nhận email",
+    "ignore": "Nếu bạn không tạo tài khoản, hãy bỏ qua thư này."
+  },
+  "reset": {
+    "subject": "Đặt mật khẩu mới cho {product}",
+    "body": "Có yêu cầu đặt mật khẩu mới cho tài khoản {product} của bạn. Liên kết có hiệu lực trong một giờ.",
+    "button": "Đặt mật khẩu mới",
+    "ignore": "Nếu không phải bạn, hãy bỏ qua thư này. Mật khẩu của bạn không thay đổi."
+  }
+}

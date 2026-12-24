@@ -1,0 +1,14 @@
+{
+  "title": "Your workshops",
+  "empty_title": "Set up your first workshop",
+  "empty": "A workshop holds your lines, products, orders and people. Nobody outside it can see anything in it.",
+  "new": "New workshop",
+  "name": "Workshop name",
+  "name_hint": "Shown on labels, badges and the live board.",
+  "timezone": "Time zone",
+  "timezone_hint": "Shifts and reports follow this clock.",
+  "create": "Create workshop",
+  "creating": "Creating…",
+  "demo_note": "Demo, deleted after 24 hours",
+  "account": "Your account"
+}

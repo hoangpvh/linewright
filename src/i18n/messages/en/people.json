@@ -1,0 +1,30 @@
+{
+  "title": "People",
+  "note": "Operators only need a badge. Office staff and line leaders can also get a login.",
+  "new": "Add person",
+  "edit": "Edit {name}",
+  "role": "Role",
+  "badge": "Badge code",
+  "badge_hint": "Leave empty to create one.",
+  "active": "Active",
+  "active_hint": "Switch off when someone leaves. Their badge and login stop working at once.",
+  "inactive": "Switched off",
+  "login": "Login",
+  "no_login": "Badge only",
+  "invited": "Invited",
+  "demo_login": "Demo visitor",
+  "invite": "Invite",
+  "invite_again": "New invitation",
+  "invite_title": "Invite {name}",
+  "invite_body": "Send this link yourself, for example by email or chat. It works once and for 7 days. Anyone who has it can join with the role {role}.",
+  "invite_link": "Invitation link",
+  "roles_title": "What each role may do",
+  "roles": {
+    "admin": "Everything, including people, devices, export and deletion.",
+    "planner": "Products, shop floor, orders and lots.",
+    "line_leader": "Repair decisions, scan issues, lots and tablets.",
+    "operator": "Scans at a station with a badge. With a login: read only."
+  },
+  "print": "Print badges",
+  "you": "you"
+}

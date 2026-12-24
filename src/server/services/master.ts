@@ -6,6 +6,7 @@ import type { Tx } from "../db/client";
 import {
   bom,
   bomLine,
+  defectCode,
   type ItemKind,
   item,
   line,
@@ -216,4 +217,52 @@ export async function countSetup(tx: Tx) {
     released: number;
     scans: number;
   };
+}
+
+export type DefectCodeRow = { id: string; code: string; name: string };
+
+export function listDefectCodes(tx: Tx): Promise<DefectCodeRow[]> {
+  return tx
+    .select({ id: defectCode.id, code: defectCode.code, name: defectCode.name })
+    .from(defectCode)
+    .where(isNull(defectCode.archivedAt))
+    .orderBy(defectCode.code);
+}
+
+/** An archived code that is entered again comes back, because past defects still point to it. */
+export async function saveDefectCode(
+  tx: Tx,
+  actor: Actor,
+  id: string | null,
+  input: { code: string; name: string },
+): Promise<void> {
+  const [clash] = await tx
+    .select()
+    .from(defectCode)
+    .where(and(eq(defectCode.code, input.code), id ? ne(defectCode.id, id) : undefined));
+  const revived = !id && clash?.archivedAt ? clash.id : null;
+  if (clash && !revived) throw new Refusal("code_taken", { code: input.code }, "code");
+  const target = id ?? revived;
+  const saved = target
+    ? await tx
+        .update(defectCode)
+        .set({ ...input, archivedAt: null })
+        .where(eq(defectCode.id, target))
+        .returning({ id: defectCode.id })
+    : await tx
+        .insert(defectCode)
+        .values({ workspaceId: actor.workspaceId, ...input })
+        .returning({ id: defectCode.id });
+  if (!saved.length) throw new Refusal("not_found");
+  await record(tx, actor, "defect_code.save", input.code, { name: input.name });
+}
+
+export async function archiveDefectCode(tx: Tx, actor: Actor, id: string): Promise<void> {
+  const [archived] = await tx
+    .update(defectCode)
+    .set({ archivedAt: new Date() })
+    .where(and(eq(defectCode.id, id), isNull(defectCode.archivedAt)))
+    .returning({ code: defectCode.code });
+  if (!archived) throw new Refusal("not_found");
+  await record(tx, actor, "defect_code.archive", archived.code);
 }

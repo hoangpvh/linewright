@@ -1,0 +1,90 @@
+{
+  "title": "Sản phẩm và vật tư",
+  "new": "Thêm mục",
+  "kinds": {
+    "product": "Sản phẩm",
+    "subassembly": "Cụm lắp ráp",
+    "material": "Vật tư"
+  },
+  "tabs": {
+    "product": "Sản phẩm",
+    "subassembly": "Cụm lắp ráp",
+    "material": "Vật tư"
+  },
+  "empty": {
+    "product": "Chưa có sản phẩm",
+    "subassembly": "Chưa có cụm lắp ráp",
+    "material": "Chưa có vật tư"
+  },
+  "empty_note": {
+    "product": "Sản phẩm là thứ rời chuyền và mang số sê-ri.",
+    "subassembly": "Cụm lắp ráp gom các vật tư đi cùng nhau vào sản phẩm, ví dụ bo mạch.",
+    "material": "Vật tư là linh kiện bạn mua vào. Có thể truy xuất từ lô vật tư đến sản phẩm hoàn thành."
+  },
+  "kind": "Loại",
+  "unit_hint": "Ví dụ cái, g hoặc m.",
+  "unit_default": "cái",
+  "rounding": "Làm tròn theo bội số",
+  "rounding_hint": "Nhu cầu được làm tròn lên theo số này. Vít đóng gói 100 cái: 100.",
+  "rework_limit": "Giới hạn số lần sửa",
+  "rework_hint": "Số lần được sửa trước khi buộc phải loại bỏ.",
+  "create": "Thêm",
+  "edit": "Sửa thông tin",
+  "archive": "Lưu trữ",
+  "archive_title": "Lưu trữ {code}?",
+  "archive_body": "Mục này sẽ biến mất khỏi danh sách và lệnh mới. Lịch sử vẫn đầy đủ.",
+  "archived": "Đã lưu trữ",
+  "bom_version": "Định mức",
+  "route_lines": "Quy trình trên",
+  "version": "Phiên bản {n}",
+  "missing": "Chưa có",
+  "bom": {
+    "title": "Định mức vật tư",
+    "note": "Những gì cần cho một {code}. Mỗi lần lưu tạo một phiên bản mới. Lệnh đã phát hành giữ phiên bản cũ.",
+    "component": "Thành phần",
+    "qty": "Lượng cho một cái",
+    "scrap": "Hao hụt %",
+    "add": "Thêm thành phần",
+    "save": "Lưu thành phiên bản {n}",
+    "empty": "Chưa có thành phần.",
+    "choose": "Chọn thành phần",
+    "need_items": "Hãy thêm vật tư trước rồi khai báo ở đây.",
+    "up": "Chuyển lên",
+    "down": "Chuyển xuống",
+    "remove": "Bỏ dòng {n}",
+    "saved": "Phiên bản {n} đang được dùng."
+  },
+  "need": {
+    "title": "Nhu cầu cho {qty} sản phẩm",
+    "note": "Nhân qua mọi cấp, cộng hao hụt, làm tròn lên một lần ở cuối.",
+    "qty": "Số sản phẩm",
+    "show": "Tính",
+    "exact": "Trong sản phẩm",
+    "rounded": "Cần chuẩn bị"
+  },
+  "route": {
+    "title": "Quy trình",
+    "note": "Các công đoạn mà mọi sản phẩm đi qua theo thứ tự. Nhiều trạm ở cùng công đoạn thì làm song song.",
+    "line": "Chuyền",
+    "step": "Công đoạn {n}",
+    "name": "Tên công đoạn",
+    "kind": "Loại",
+    "cycle": "Giây mỗi sản phẩm",
+    "stations": "Trạm",
+    "materials": "Vật tư truy xuất tại đây",
+    "materials_none": "Hãy lưu định mức vật tư để chọn từ các vật tư đó.",
+    "materials_hint": "Trạm sẽ không cho làm nếu chưa nạp lô của các vật tư này.",
+    "add": "Thêm công đoạn",
+    "save": "Lưu thành phiên bản {n}",
+    "no_lines": "Hãy thêm chuyền và trạm trước.",
+    "no_stations": "Chuyền này chưa có trạm.",
+    "remove": "Bỏ công đoạn",
+    "up": "Chuyển công đoạn lên",
+    "down": "Chuyển công đoạn xuống",
+    "empty": "Chưa có công đoạn.",
+    "saved": "Phiên bản {n} đang được dùng."
+  },
+  "used_in": "Dùng trong",
+  "not_used": "Chưa nằm trong định mức nào.",
+  "lots": "Các lô"
+}
