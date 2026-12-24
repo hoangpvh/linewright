@@ -4,11 +4,11 @@ A small manufacturing execution system (MES) for a workshop that assembles elect
 
 It is a personal project. All factory data in it is made up.
 
-| Live board on a wall screen          | Station tablet                                                                    |
-| ------------------------------------ | --------------------------------------------------------------------------------- |
-| ![Live board](public/shots/en/board.webp) | ![A station that just accepted a unit](public/shots/en/station.webp)         |
-| **The same station without network** | **Which units contain this lot?**                                                 |
-| ![A station that keeps scanning offline](public/shots/en/offline.webp) | ![Trace of a material lot](public/shots/en/lot.webp) |
+| Live board on a wall screen                                            | Station tablet                                                       |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------- |
+| ![Live board](public/shots/en/board.webp)                              | ![A station that just accepted a unit](public/shots/en/station.webp) |
+| **The same station without network**                                   | **Which units contain this lot?**                                    |
+| ![A station that keeps scanning offline](public/shots/en/offline.webp) | ![Trace of a material lot](public/shots/en/lot.webp)                 |
 
 ## The interesting problems
 
@@ -51,14 +51,14 @@ flowchart LR
   realtime -- "server-sent events" --> wall
 ```
 
-| Folder         | What is in it                                                                        |
-| -------------- | ------------------------------------------------------------------------------------ |
-| `src/domain`   | Rules without a database: material needs, scan decisions, shifts, pace and yield     |
-| `src/server`   | Transactions, row locks, permissions, audit log, rate limits, live updates           |
-| `src/terminal` | The station: offline queue, scanner and camera input, sounds, screens                |
-| `src/office`, `src/board`, `src/print` | Office, wall screen, labels and badges                       |
-| `db/migrations` | Tables, policies, triggers and grants                                               |
-| `tests`        | Unit, integration on a real PostgreSQL, and browser tests on the production build    |
+| Folder                                 | What is in it                                                                     |
+| -------------------------------------- | --------------------------------------------------------------------------------- |
+| `src/domain`                           | Rules without a database: material needs, scan decisions, shifts, pace and yield  |
+| `src/server`                           | Transactions, row locks, permissions, audit log, rate limits, live updates        |
+| `src/terminal`                         | The station: offline queue, scanner and camera input, sounds, screens             |
+| `src/office`, `src/board`, `src/print` | Office, wall screen, labels and badges                                            |
+| `db/migrations`                        | Tables, policies, triggers and grants                                             |
+| `tests`                                | Unit, integration on a real PostgreSQL, and browser tests on the production build |
 
 Built with Next.js 16, React 19, TypeScript, PostgreSQL 18, Drizzle, Better Auth, Tailwind CSS, Vitest and Playwright.
 

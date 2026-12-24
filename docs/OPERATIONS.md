@@ -2,12 +2,12 @@
 
 ## Environments
 
-|                  | Local                    | Staging                         | Production                          |
-| ---------------- | ------------------------ | ------------------------------- | ----------------------------------- |
-| App              | `pnpm dev`               | Fly.io app from `fly.staging.toml`, stops when idle | Fly.io app from `fly.production.toml`, always on |
-| Database         | Docker, port 5643        | Its own Neon project            | Its own Neon project                |
-| Mail             | Mailpit, port 5645       | SMTP provider                   | SMTP provider                       |
-| Error reports    | Off                      | `environment: staging`          | `environment: production`           |
+|               | Local              | Staging                                             | Production                                       |
+| ------------- | ------------------ | --------------------------------------------------- | ------------------------------------------------ |
+| App           | `pnpm dev`         | Fly.io app from `fly.staging.toml`, stops when idle | Fly.io app from `fly.production.toml`, always on |
+| Database      | Docker, port 5643  | Its own Neon project                                | Its own Neon project                             |
+| Mail          | Mailpit, port 5645 | SMTP provider                                       | SMTP provider                                    |
+| Error reports | Off                | `environment: staging`                              | `environment: production`                        |
 
 Both hosted environments run the same revision, built from the same Dockerfile. Everything that differs is read when the server starts.
 
@@ -15,15 +15,15 @@ Both hosted environments run the same revision, built from the same Dockerfile. 
 
 Secrets of the app, set with `fly secrets set`:
 
-| Name            | Value                                                                                          |
-| --------------- | ---------------------------------------------------------------------------------------------- |
-| `APP_URL`       | Public address, with `https://`                                                                |
+| Name            | Value                                                                                           |
+| --------------- | ----------------------------------------------------------------------------------------------- |
+| `APP_URL`       | Public address, with `https://`                                                                 |
 | `DATABASE_URL`  | Role `linewright_app`. Use the **direct** address: `LISTEN` does not work through Neon's pooler |
 | `AUTH_SECRET`   | `openssl rand -base64 32`, different per environment                                            |
-| `SMTP_URL`      | Address of the mail provider, with its key                                                     |
-| `MAIL_FROM`     | A sender on a verified domain                                                                  |
-| `CONTACT_EMAIL` | Shown in the privacy policy and terms                                                          |
-| `SENTRY_DSN`    | Optional. Empty turns error reports off                                                        |
+| `SMTP_URL`      | Address of the mail provider, with its key                                                      |
+| `MAIL_FROM`     | A sender on a verified domain                                                                   |
+| `CONTACT_EMAIL` | Shown in the privacy policy and terms                                                           |
+| `SENTRY_DSN`    | Optional. Empty turns error reports off                                                         |
 
 Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `FLY_API_TOKEN`; variable `APP_URL`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`on` starts deploys and backups) and `BACKUP_PUBLIC_KEY`.
 
