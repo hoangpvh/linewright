@@ -47,7 +47,7 @@ Every step with a password, key or payment card is done by the owner. Values go 
    ```
 
 5. **Tokens.** Create one token per environment on the [token page of Vercel](https://vercel.com/account/settings/tokens). Under Scope, pick the team and then the project, not "All Projects", so that the token cannot reach the other projects of the account. `vercel tokens create` refuses a session that was started with `vercel login`. Note the day the token expires: releases fail from then on.
-6. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key.
+6. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key. Keep the file outside the repository.
 7. **Connect.** This asks for the addresses and keys from the steps above, makes the other secrets itself, and stores everything at Vercel and GitHub. What is secret is not shown while it is typed:
 
    ```bash
@@ -92,7 +92,7 @@ GitHub pauses scheduled workflows of a public repository after 60 days without a
 ### Restoring
 
 1. Download `backup.tar.gz.age` from the run in GitHub Actions.
-2. `age --decrypt --identity key.txt backup.tar.gz.age | tar -xz`
+2. `age --decrypt --identity key.txt backup.tar.gz.age | tar -xz`, with age 1.3 or newer, because the key is a post-quantum one.
 3. Create an empty database and restore into it. The script refuses a database that has tables.
 
    ```bash

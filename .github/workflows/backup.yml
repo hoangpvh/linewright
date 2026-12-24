@@ -18,11 +18,18 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - name: Install the PostgreSQL 18 client and age
+      - name: Install the PostgreSQL 18 client
         run: |
           sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y
-          sudo apt-get install -y postgresql-client-18 age
+          sudo apt-get install -y postgresql-client-18
           echo /usr/lib/postgresql/18/bin >> "$GITHUB_PATH"
+      # Ubuntu 24.04 has age 1.1, which cannot encrypt for the post-quantum keys that age-keygen makes now.
+      - name: Install age
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfLO https://github.com/FiloSottile/age/releases/download/v1.4.0/age-v1.4.0-linux-amd64.tar.gz
+          echo "63d2f666efd5456eff86c956449ecb322f2b6eb6c5a5af4714ebb318650867cd  age-v1.4.0-linux-amd64.tar.gz" | sha256sum --check
+          sudo tar -xzf age-v1.4.0-linux-amd64.tar.gz -C /usr/local/bin --strip-components 1 age/age
       - name: Dump production
         run: mkdir copy && node scripts/backup.ts copy
         env:
