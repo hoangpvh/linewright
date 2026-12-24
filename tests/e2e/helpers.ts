@@ -1,15 +1,15 @@
-import { type Browser, expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Locator, type Page } from "@playwright/test";
 
 const MAILBOX = process.env.MAILBOX_URL ?? "http://127.0.0.1:5645";
 
 /** Follows the link in the newest mail to an address, as a person would. */
-export async function linkFromMail(email: string): Promise<string> {
+export async function linkFromMail(email: string, subject: string): Promise<string> {
   const find = async () => {
-    const query = encodeURIComponent(`to:${email}`);
+    const query = encodeURIComponent(`to:${email} subject:"${subject}"`);
     const list = await (await fetch(`${MAILBOX}/api/v1/search?query=${query}`)).json();
     return list.messages[0]?.ID as string | undefined;
   };
-  await expect.poll(find, { message: `mail to ${email}` }).toBeTruthy();
+  await expect.poll(find, { message: `"${subject}" to ${email}` }).toBeTruthy();
   const mail = await (await fetch(`${MAILBOX}/api/v1/message/${await find()}`)).json();
   return mail.Text.match(/https?:\/\/\S+/)[0];
 }
@@ -23,9 +23,38 @@ export async function signUp(page: Page, name = "Test Visitor") {
   await page.getByLabel("Password").fill(password);
   await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
-  await page.goto(await linkFromMail(email));
+  await page.goto(await linkFromMail(email, "Confirm your email"));
   await expect(page).toHaveURL(/\/workshops/);
   return { email, password };
+}
+
+/** Creates a workshop with the example product and returns the address of its office. */
+export async function createExampleWorkshop(page: Page, name: string): Promise<string> {
+  await page.getByLabel("Workshop name").fill(name);
+  await page.getByRole("button", { name: "Create workshop" }).click();
+  await page.getByRole("button", { name: "Load an example product" }).click();
+  await expect(page.getByRole("link", { name: "Open live board" })).toBeVisible();
+  return new URL(page.url()).pathname;
+}
+
+export async function releaseExampleOrder(page: Page, office: string, qty: number): Promise<string> {
+  await page.goto(`${office}/orders/new`);
+  await page.getByLabel("Product").selectOption({ index: 1 });
+  await page.getByLabel("Line").selectOption({ index: 1 });
+  await page.getByLabel("Quantity").fill(String(qty));
+  await page.getByLabel("Due").fill("2030-01-31");
+  await page.getByRole("button", { name: "Create draft" }).click();
+  await page.getByRole("button", { name: "Release order" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Release order" }).click();
+  await expect(page.getByRole("link", { name: "Print labels" }).first()).toBeVisible();
+  return new URL(page.url()).pathname.split("/").at(-1)!;
+}
+
+/** Chooses a person at a station that nobody is signed in to. */
+export async function signInAtStation(station: Page, name: string) {
+  await station.getByRole("button", { name: "Choose your name" }).click();
+  await station.getByRole("dialog").getByRole("button", { name }).click();
+  await expect(station.getByRole("banner").getByRole("button", { name })).toBeVisible();
 }
 
 export async function openDemo(page: Page): Promise<string> {
@@ -41,21 +70,25 @@ export async function scan(page: Page, code: string) {
 }
 
 /** Reads a pairing code in the office and types it on another device that has no login. */
-export async function pairDevice(browser: Browser, office: Page, buttonName: string, rowText: string) {
-  await office
-    .getByRole("row")
-    .filter({ hasText: rowText })
-    .getByRole("button", { name: buttonName })
-    .click();
+export async function pairDevice(
+  browser: Browser,
+  office: Page,
+  connect: Locator,
+  address = "",
+): Promise<Page> {
+  await connect.click();
   const dialog = office.getByRole("dialog");
   await dialog.getByRole("button", { name: "Show a code" }).click();
   const code = (await dialog.getByText(/^[A-Z0-9]{8}$/).textContent())!;
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
   const device = await context.newPage();
-  await device.goto("/pair");
+  await device.goto(`${address}/pair`);
   await device.getByLabel("Code").fill(code.toLowerCase());
   await device.getByRole("button", { name: "Connect" }).click();
   await expect(device).toHaveURL(/\/t\//);
   await office.keyboard.press("Escape");
   return device;
 }
+
+export const connectStation = (office: Page, station: string) =>
+  office.getByRole("row", { name: new RegExp(station) }).getByRole("button", { name: "Connect" });

@@ -40,6 +40,7 @@
   "revoke": "Disconnect",
   "revoke_title": "Disconnect {name}?",
   "revoke_body": "The tablet stops working for this station at once. Scans it has not sent yet are lost, so let it go online first.",
+  "revoke_board_body": "The screen stops showing this line within half a minute.",
   "boards": "Wall screens",
   "connect_board": "Connect a wall screen",
   "device_name": "{browser} on {system}",

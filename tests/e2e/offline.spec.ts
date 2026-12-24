@@ -1,40 +1,32 @@
 import { expect, test } from "@playwright/test";
-import { scan, signUp } from "./helpers";
+import {
+  connectStation,
+  createExampleWorkshop,
+  releaseExampleOrder,
+  scan,
+  signInAtStation,
+  signUp,
+} from "./helpers";
 
 test("a station without a network opens again, keeps scanning and delivers in order", async ({
   page,
   context,
 }) => {
   await signUp(page);
-  await page.getByLabel("Workshop name").fill("Smart Plug Works");
-  await page.getByRole("button", { name: "Create workshop" }).click();
-  await page.getByRole("button", { name: "Load an example product" }).click();
-  await expect(page.getByText("L1").first()).toBeVisible();
-  const office = new URL(page.url()).pathname;
-
-  await page.goto(`${office}/orders/new`);
-  await page.getByLabel("Product").selectOption({ index: 1 });
-  await page.getByLabel("Line").selectOption({ index: 1 });
-  await page.getByLabel("Quantity").fill("5");
-  await page.getByLabel("Due").fill("2030-01-31");
-  await page.getByRole("button", { name: "Create draft" }).click();
-  await page.getByRole("button", { name: "Release order" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Release order" }).click();
-  await expect(page.getByRole("link", { name: "Print labels" }).first()).toBeVisible();
-  const order = new URL(page.url()).pathname.split("/").at(-1)!;
+  const office = await createExampleWorkshop(page, "Smart Plug Works");
+  const order = await releaseExampleOrder(page, office, 5);
   const unit = (n: number) => `${order}-000${n}`;
 
   await page.goto(`${office}/lots`);
   const lots = await page.locator("main tbody td:first-child").allTextContents();
 
   await page.goto(`${office}/floor`);
-  await page.getByRole("row", { name: /ASM-1/ }).getByRole("button", { name: "Connect" }).click();
+  await connectStation(page, "ASM-1").click();
   await page.getByRole("dialog").getByRole("button", { name: "Use this device" }).click();
   await page.waitForURL(/\/t\//);
   const panel = page.getByRole("main");
 
-  await page.getByRole("button", { name: "Choose your name" }).click();
-  await page.getByRole("dialog").getByRole("button", { name: "Test Visitor" }).click();
+  await signInAtStation(page, "Test Visitor");
   await scan(page, `ORDER:${order}`);
   await expect(panel.getByText("Order started")).toBeVisible();
   for (const lot of lots) await scan(page, `LOT:${lot.trim()}`);

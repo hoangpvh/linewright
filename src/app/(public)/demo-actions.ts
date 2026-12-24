@@ -16,12 +16,10 @@ export async function openDemo(timezone: string): Promise<ActionResult<string>> 
   return answer("demo.open", async () => {
     const requestHeaders = await headers();
     const user = await currentUser();
-    if (user) {
-      const existing = (await listWorkspaces(user.id)).find((w) => w.isDemo);
-      if (existing && !(await demoIsStale(existing.id))) return `/w/${existing.slug}`;
-      if (existing) await deleteWorkspace(existing.id);
-    }
-    await enforceLimit("demo", clientIp(requestHeaders));
+    const existing = user && (await listWorkspaces(user.id)).find((w) => w.isDemo);
+    if (existing && !(await demoIsStale(existing.id))) return `/w/${existing.slug}`;
+    await enforceLimit("demo", clientIp(requestHeaders), "too_many_demos");
+    if (existing) await deleteWorkspace(existing.id);
     const userId = user?.id ?? (await auth().api.signInAnonymous({ headers: requestHeaders }))!.user.id;
     const demo = await createDemo(
       userId,

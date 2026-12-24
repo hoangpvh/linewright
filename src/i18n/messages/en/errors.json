@@ -6,6 +6,7 @@
   "changed_meanwhile": "Someone changed the same thing at the same moment. Reload the page and try again.",
   "not_found": "This no longer exists. Reload the page.",
   "too_many_requests": "Too many attempts. Wait a few minutes and try again.",
+  "too_many_demos": "Your network opened many demos in the last hour. Try again later, or create an account.",
   "unknown_choice": "Choose one of the options in the list.",
   "code_taken": "The code {code} is already used.",
   "name_taken": "The name {name} is already used.",

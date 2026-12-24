@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { pairDevice, scan, signUp } from "./helpers";
+import { connectStation, pairDevice, scan, signUp } from "./helpers";
 
 async function fillDialog(page: Page, open: string, values: Record<string, string>, submit = "Save") {
   await page.getByRole("button", { name: open, exact: true }).first().click();
@@ -93,8 +93,8 @@ test("a stranger sets up a workshop and follows one unit from order to trace", a
   const [first, second] = [`${order}-0001`, `${order}-0002`];
 
   await page.goto(`${office}/floor`);
-  const assembly = await pairDevice(browser, page, "Connect", "ASM");
-  const inspection = await pairDevice(browser, page, "Connect", "TEST");
+  const assembly = await pairDevice(browser, page, connectStation(page, "ASM"));
+  const inspection = await pairDevice(browser, page, connectStation(page, "TEST"));
   const board = await page.context().newPage();
   await board.goto(`/board/${office.split("/").at(-1)}/L1`);
   await expect(board.getByText("Live", { exact: true })).toBeVisible();

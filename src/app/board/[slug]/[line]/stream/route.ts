@@ -13,5 +13,9 @@ export async function GET(request: Request, { params }: RouteContext<"/board/[sl
   const lineId = await lineByCode(access, decodeURIComponent(line));
   if (!lineId) return new Response(null, { status: 404 });
   const { id, isDemo } = access.workspace;
-  return boardStream(id, lineId, request.signal, () => isDemo && keepDemoRunning(id, lineId));
+  return boardStream(id, lineId, request.signal, async () => {
+    if (!(await findAccess(user.id, slug))) return false;
+    if (isDemo) keepDemoRunning(id, lineId);
+    return true;
+  });
 }

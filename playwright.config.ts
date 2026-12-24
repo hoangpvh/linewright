@@ -25,9 +25,8 @@ export default defineConfig({
   webServer: process.env.E2E_BASE_URL
     ? undefined
     : {
-        command:
-          "cp -R public .next/standalone/ && cp -R .next/static .next/standalone/.next/ && node --env-file=.env .next/standalone/server.js",
-        env: { PORT: String(PORT), APP_URL: ownServer, APP_ENV: "test" },
+        command: "node tests/e2e/server.ts",
+        env: { PORT: String(PORT), APP_URL: ownServer },
         url: `${ownServer}/api/ready`,
         reuseExistingServer: false,
       },

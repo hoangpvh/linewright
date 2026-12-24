@@ -128,10 +128,12 @@ export function ConnectDevice({
 
 export function DeviceList({
   slug,
+  kind,
   devices,
   mayManage,
 }: {
   slug: string;
+  kind: "station" | "board";
   devices: DeviceRow[];
   mayManage: boolean;
 }) {
@@ -158,7 +160,7 @@ export function DeviceList({
               onDone={() => router.refresh()}
               confirm={{
                 title: t("revoke_title", { name: device.name }),
-                body: t("revoke_body"),
+                body: t(kind === "board" ? "revoke_board_body" : "revoke_body"),
                 button: t("revoke"),
               }}
             >

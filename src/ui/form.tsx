@@ -58,8 +58,9 @@ export function ActionForm<T>({
   const idPrefix = useId();
 
   useEffect(() => {
-    if (failure)
-      formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-form-error]')?.focus();
+    if (!failure) return;
+    const find = (selector: string) => formRef.current?.querySelector<HTMLElement>(selector);
+    (find('[aria-invalid="true"]') ?? find("[data-form-error]"))?.focus();
   }, [failure]);
 
   const submit = (event: FormEvent<HTMLFormElement>) => {

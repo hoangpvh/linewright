@@ -1,17 +1,19 @@
 import { inWorkspace } from "@/server/db/client";
 import { asDevice } from "@/server/device";
-import { log } from "@/server/log";
 import { boardStream } from "@/server/realtime";
 import { keepDemoRunning } from "@/server/services/demo";
-import { noteSeen } from "@/server/services/floor";
+import { authenticateDevice, noteSeen } from "@/server/services/floor";
+import { terminalToken } from "@/server/terminal-cookie";
 
 export async function GET(request: Request, { params }: RouteContext<"/t/[terminalId]/api/board">) {
-  return asDevice((await params).terminalId, "board", "stream", async (device) =>
-    boardStream(device.workspaceId, device.lineId, request.signal, () => {
-      inWorkspace(device.workspaceId, (tx) => noteSeen(tx, device.terminalId)).catch((error) =>
-        log.error("board.seen", error),
-      );
-      if (device.isDemo) keepDemoRunning(device.workspaceId, device.lineId);
+  const { terminalId } = await params;
+  const token = await terminalToken(terminalId);
+  return asDevice(terminalId, "board", "stream", async ({ workspaceId, lineId, isDemo }) =>
+    boardStream(workspaceId, lineId, request.signal, async () => {
+      if (!(await authenticateDevice(terminalId, token))) return false;
+      await inWorkspace(workspaceId, (tx) => noteSeen(tx, terminalId));
+      if (isDemo) keepDemoRunning(workspaceId, lineId);
+      return true;
     }),
   );
 }

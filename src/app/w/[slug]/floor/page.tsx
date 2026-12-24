@@ -94,7 +94,7 @@ export default async function FloorPage({ params }: PageProps<"/w/[slug]/floor">
                     </td>
                     <td>{station.order ? <Code>{station.order}</Code> : "–"}</td>
                     <td>
-                      <DeviceList slug={slug} devices={station.devices} mayManage={connect} />
+                      <DeviceList slug={slug} kind="station" devices={station.devices} mayManage={connect} />
                     </td>
                     {(manage || connect) && (
                       <td>
@@ -127,7 +127,7 @@ export default async function FloorPage({ params }: PageProps<"/w/[slug]/floor">
           <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-rule px-5 py-3">
             <h3 className="font-body text-sm font-semibold">{t("boards")}</h3>
             <div className="flex-1">
-              <DeviceList slug={slug} devices={line.boards} mayManage={connect} />
+              <DeviceList slug={slug} kind="board" devices={line.boards} mayManage={connect} />
             </div>
             {connect && (
               <ConnectDevice

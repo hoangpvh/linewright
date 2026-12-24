@@ -78,7 +78,9 @@ describe("live board", () => {
     const { a1 } = await startLine(shop, order.code);
     const abort = new AbortController();
     const boards = await Promise.all(
-      [1, 2].map(async () => watchBoard(await boardStream(shop.id, shop.lineId, abort.signal))),
+      [1, 2].map(async () =>
+        watchBoard(await boardStream(shop.id, shop.lineId, abort.signal, async () => true)),
+      ),
     );
     for (const board of boards) await board.until((x) => x.stations[0]!.passed === 0);
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -87,6 +89,13 @@ describe("live board", () => {
     for (const board of boards) await board.until((x) => x.stations[0]!.passed === 1);
     expect(performance.now() - scannedAt).toBeLessThan(1000);
     abort.abort();
+  });
+
+  it("stops as soon as the viewer has lost access", async () => {
+    const shop = await makeWorkshop();
+    const signal = new AbortController().signal;
+    const board = watchBoard(await boardStream(shop.id, shop.lineId, signal, async () => false));
+    await expect(board.until(() => false)).rejects.toThrow("stream ended");
   });
 });
 
@@ -118,6 +127,17 @@ function watchBoard(response: Response) {
 }
 
 describe("traceability", () => {
+  it("keeps the order of the steps when the clock of a tablet is behind", async () => {
+    const shop = await makeWorkshop();
+    const order = await shop.release(1);
+    const { a1, a2 } = await startLine(shop, order.code);
+    const serial = `${order.code}-0001`;
+    await a1.scan("pass", serial);
+    await a2.send(a2.make("pass", serial, { occurredAt: new Date(Date.now() - 60_000) }));
+    const story = (await shop.run((tx) => traceUnit(tx, serial)))!;
+    expect(story.events.map((e) => e.station)).toEqual(["A1", "A2"]);
+  });
+
   it("tells the full story of one unit", async () => {
     const { shop, s } = await runUnits();
     const story = (await shop.run((tx) => traceUnit(tx, s(2))))!;

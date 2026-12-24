@@ -6,6 +6,7 @@
   "changed_meanwhile": "Có người vừa sửa cùng mục này. Hãy tải lại trang rồi thử lại.",
   "not_found": "Mục này không còn tồn tại. Hãy tải lại trang.",
   "too_many_requests": "Bạn thử quá nhiều lần. Chờ vài phút rồi thử lại.",
+  "too_many_demos": "Mạng của bạn đã mở nhiều bản demo trong một giờ qua. Thử lại sau, hoặc tạo tài khoản.",
   "unknown_choice": "Hãy chọn một mục trong danh sách.",
   "code_taken": "Mã {code} đã được dùng.",
   "name_taken": "Tên {name} đã được dùng.",

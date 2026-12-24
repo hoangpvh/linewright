@@ -4,6 +4,8 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { Icon } from "./icons";
 
+const FIELDS = "input:not([type=hidden]), select, textarea";
+
 export function Dialog({
   open,
   onClose,
@@ -22,7 +24,10 @@ export function Dialog({
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) return;
-    if (open && !dialog.open) dialog.showModal();
+    if (open && !dialog.open) {
+      dialog.showModal();
+      if (matchMedia("(pointer: fine)").matches) dialog.querySelector<HTMLElement>(FIELDS)?.focus();
+    }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 

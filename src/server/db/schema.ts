@@ -707,7 +707,8 @@ export const unitEvent = pgTable(
     scanEventId: uuid().unique(),
     note: text(),
     at: now().notNull(),
-    recordedAt: createdAt(),
+    // now() is when the transaction began, which can be before it got its turn to change the unit.
+    recordedAt: now().notNull().default(sql`clock_timestamp()`),
   },
   (t) => [
     primaryKey({ columns: [t.id] }),

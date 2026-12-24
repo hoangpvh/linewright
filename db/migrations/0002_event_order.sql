@@ -1,0 +1,1 @@
+ALTER TABLE "unit_event" ALTER COLUMN "recorded_at" SET DEFAULT clock_timestamp();

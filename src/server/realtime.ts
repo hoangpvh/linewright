@@ -141,12 +141,12 @@ export const lineFeed: LineFeed = shared.linewrightFeed;
 const PING_MS = 20_000;
 const MAX_STREAM_MS = 15 * 60_000;
 
-/** Server-sent events for one viewer. It ends after a while so that access is checked again on reconnect. */
+/** Server-sent events for one viewer, until the viewer leaves or "mayWatch", asked again and again, says no. */
 export async function boardStream(
   workspaceId: string,
   lineId: string,
   signal: AbortSignal,
-  onWatching: () => unknown = () => {},
+  mayWatch: () => Promise<boolean>,
 ): Promise<Response> {
   const first = await boardSnapshot(workspaceId, lineId);
   if (!first) return new Response(null, { status: 404 });
@@ -158,13 +158,19 @@ export async function boardStream(
       const show = (snapshot: BoardSnapshot) => send(`data: ${JSON.stringify(snapshot)}\n\n`);
       send("retry: 2000\n\n");
       show(first);
-      onWatching();
       const unwatch = lineFeed.watch(workspaceId, lineId, show);
       const ping = setInterval(() => {
         send("event: ping\ndata: 1\n\n");
-        onWatching();
+        void checkAccess();
       }, PING_MS);
       const end = setTimeout(() => finish(), MAX_STREAM_MS);
+      const checkAccess = async () => {
+        const allowed = await mayWatch().catch((error) => {
+          log.error("board.access", error, { line: lineId });
+          return true;
+        });
+        if (!allowed) finish();
+      };
       let done = false;
       const finish = () => {
         if (done) return;
@@ -177,6 +183,7 @@ export async function boardStream(
         } catch {}
       };
       stop = finish;
+      void checkAccess();
       signal.addEventListener("abort", finish, { once: true });
     },
     cancel() {

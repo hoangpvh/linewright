@@ -2,10 +2,10 @@ import "server-only";
 import { sql } from "drizzle-orm";
 import { db } from "./db/client";
 import { env } from "./env";
-import { Refusal } from "./errors";
+import { type ErrorKey, Refusal } from "./errors";
 
 const LIMITS = {
-  demo: { max: 5, seconds: 3600 },
+  demo: { max: 10, seconds: 3600 },
   pair: { max: 10, seconds: 600 },
   invite: { max: 20, seconds: 600 },
   scan: { max: 600, seconds: 60 },
@@ -29,8 +29,12 @@ export async function withinLimit(name: LimitName, subject: string): Promise<boo
   return Number(result.rows[0]?.hits) <= max;
 }
 
-export async function enforceLimit(name: LimitName, subject: string): Promise<void> {
-  if (!(await withinLimit(name, subject))) throw new Refusal("too_many_requests");
+export async function enforceLimit(
+  name: LimitName,
+  subject: string,
+  refusal: ErrorKey = "too_many_requests",
+): Promise<void> {
+  if (!(await withinLimit(name, subject))) throw new Refusal(refusal);
 }
 
 export function clientIp(headers: Headers): string {

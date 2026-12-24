@@ -40,6 +40,7 @@
   "revoke": "Ngắt",
   "revoke_title": "Ngắt {name}?",
   "revoke_body": "Máy tính bảng ngừng làm việc cho trạm này ngay. Các lượt quét chưa gửi sẽ mất, vì vậy hãy để máy có mạng trước.",
+  "revoke_board_body": "Màn hình ngừng hiển thị chuyền này trong vòng nửa phút.",
   "boards": "Màn hình treo tường",
   "connect_board": "Kết nối màn hình",
   "device_name": "{browser} trên {system}",
