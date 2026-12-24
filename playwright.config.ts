@@ -3,6 +3,7 @@ import { defineConfig, devices } from "@playwright/test";
 const PORT = 3410;
 const ownServer = `http://localhost:${PORT}`;
 const baseURL = process.env.E2E_BASE_URL ?? ownServer;
+const [username, ...password] = (process.env.BASIC_AUTH ?? "").split(":");
 
 /** Runs against the same server that is deployed: the standalone production build. */
 export default defineConfig({
@@ -16,6 +17,7 @@ export default defineConfig({
   use: {
     ...devices["Desktop Chrome"],
     baseURL,
+    httpCredentials: username ? { username, password: password.join(":") } : undefined,
     locale: "en-US",
     timezoneId: "Asia/Ho_Chi_Minh",
     actionTimeout: 10_000,

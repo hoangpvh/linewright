@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from "next/server";
+import { askForLogin, isLockedOut } from "@/server/site-lock";
 
 function contentSecurityPolicy(nonce: string): string {
   const development = process.env.NODE_ENV === "development";
@@ -21,6 +22,7 @@ function contentSecurityPolicy(nonce: string): string {
 }
 
 export function proxy(request: NextRequest) {
+  if (isLockedOut(request, process.env.BASIC_AUTH ?? "")) return askForLogin();
   const policy = contentSecurityPolicy(Buffer.from(crypto.randomUUID()).toString("base64"));
   const headers = new Headers(request.headers);
   headers.set("content-security-policy", policy);
@@ -30,5 +32,10 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: [{ source: "/((?!api/|_next/static|_next/image|wasm/|icons/|sw\\.js|.*\\.webmanifest).*)" }],
+  matcher: [
+    {
+      source:
+        "/((?!api/(?:health|ready|housekeeping)$|_next/static/|_next/image|wasm/|icon\\.svg$|sw\\.js$).*)",
+    },
+  ],
 };

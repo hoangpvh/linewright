@@ -11,6 +11,11 @@ const schema = z.object({
   CLIENT_IP_HEADER: z.string().default(""),
   CONTACT_EMAIL: z.email(),
   SENTRY_DSN: z.string().default(""),
+  /** Empty: the site is open. Read in the proxy. */
+  BASIC_AUTH: z
+    .string()
+    .regex(/^([^:]+:.{12,})?$/, "Write it as name:password, with at least 12 characters in the password")
+    .default(""),
   APP_RELEASE: z.string().default("local"),
   /** How long one live connection lasts. Must be shorter than the time limit of the host. */
   STREAM_SECONDS: z.coerce.number().int().min(20).default(900),

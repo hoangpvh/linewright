@@ -119,3 +119,11 @@ _Cost:_ files of a public repository can be downloaded by anyone who is signed i
 ## 20. Two health checks
 
 `/api/health` says that the process works. Docker uses it to restart a container. `/api/ready` also asks the database and names the running release; the release workflow waits for it. If a container host used the second one, a sleeping database would cause restarts that help nobody.
+
+## 21. A lock in front of the whole site
+
+Production can ask for one shared name and password before anything is shown (HTTP Basic Auth, checked in `src/proxy.ts`). It decides who may look at the site. Accounts, roles and row-level security still decide who may see what, so nothing depends on the lock.
+
+Paired devices are let through to their own check. A tablet runs for months without anybody who could type a password, and it takes a 401 as "disconnected for good", so the lock would have cut off every station.
+
+_Cost:_ whoever gets the address also needs the login, and it cannot be taken back from one person alone.

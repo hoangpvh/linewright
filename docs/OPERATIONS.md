@@ -28,9 +28,25 @@ Set in each Vercel project, for its environment "Production", by `scripts/connec
 
 Settings without a secret, such as the length and the monthly number of live streams and the daily number of mails, are in [`release.yml`](../.github/workflows/release.yml).
 
-Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`staging` deploys only staging, `on` deploys both and starts the backups) and `BACKUP_PUBLIC_KEY`.
+Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN` and, for a locked site, `BASIC_AUTH`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`staging` deploys only staging, `on` deploys both and starts the backups) and `BACKUP_PUBLIC_KEY`.
 
 The app never receives the owner's database address. Only migrations and backups use it.
+
+### Locking a site
+
+With the secret `BASIC_AUTH` the whole site asks for one shared name and password. The value is `name:password`, with at least 12 characters in the password. The command asks for it without showing it:
+
+```bash
+gh secret set BASIC_AUTH --env production
+```
+
+It takes effect with the next release. To open the site, delete the secret and release again:
+
+```bash
+gh secret delete BASIC_AUTH --env production
+```
+
+Paired tablets and wall screens keep working, because they are checked by their own secret. `/api/health` and `/api/ready` stay open for monitoring.
 
 ## First-time setup
 

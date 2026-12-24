@@ -29,6 +29,10 @@ jobs:
         with:
           ref: ${{ inputs.revision }}
       - uses: ./.github/actions/setup
+      - name: Check the shared login
+        run: '[[ -z "$BASIC_AUTH" || "$BASIC_AUTH" =~ ^[^:]+:.{12,}$ ]]'
+        env:
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
       - name: Build
         run: |
           pnpm dlx "$VERCEL" pull --yes --environment=production
@@ -50,6 +54,10 @@ jobs:
           --env STREAM_SECONDS=270
           --env LIVE_STREAMS_PER_MONTH=${{ inputs.environment == 'production' && 1200 || 200 }}
           --env MAILS_PER_DAY=${{ inputs.environment == 'production' && 20 || 10 }}
+          ${BASIC_AUTH:+--env "BASIC_AUTH=$BASIC_AUTH"}
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
       - run: node scripts/smoke.ts ${{ vars.APP_URL }} ${{ inputs.revision }}
+        env:
+          BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
