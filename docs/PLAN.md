@@ -54,7 +54,7 @@ Linewright is a small manufacturing execution system (MES) for a workshop that a
 ```
  Station tablet (browser)            Office browser          Wall screen
  scan -> IndexedDB queue             server-rendered pages   board
-        |  POST /t/:id/api/events          |                   |  SSE
+        |  POST /t/:id/api/scans           |                   |  SSE
         v                                  v                   v
  +--------------------- one Next.js server (Node, Docker) -----------------+
  |  domain/    pure rules: BOM maths, scan decisions, shifts, yield        |
@@ -144,31 +144,31 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 ### Product
 
 - [ ] A stranger can sign up, set up a product and a line, release an order, scan units to the end, trace one and watch the live board, on the live address
-- [ ] Every screen has finished loading, empty, error and success states
-- [ ] Every screen is complete in English and Vietnamese
-- [ ] Every screen works with the keyboard and has no serious accessibility findings
-- [ ] Demo workspaces are labelled, isolated and deleted after 24 hours
+- [x] Every screen has finished loading, empty, error and success states
+- [x] Every screen is complete in English and Vietnamese
+- [x] Every screen works with the keyboard and has no serious accessibility findings
+- [x] Demo workspaces are labelled, isolated and deleted after 24 hours
 
 ### Correctness
 
-- [ ] Skipped, repeated and wrong-order scans are refused with a clear message
-- [ ] Released orders cannot change
-- [ ] Concurrent stations never corrupt counts
-- [ ] Offline scans arrive exactly once and in order
-- [ ] One workshop cannot reach another's data
+- [x] Skipped, repeated and wrong-order scans are refused with a clear message
+- [x] Released orders cannot change
+- [x] Concurrent stations never corrupt counts
+- [x] Offline scans arrive exactly once and in order
+- [x] One workshop cannot reach another's data
 
 ### Operations
 
 - [ ] Staging and production are separate, with separate databases and secrets
 - [ ] Errors are reported with release and environment
 - [ ] Nightly encrypted backup, and a restore that was actually run
-- [ ] Rate limits on sign-in, sign-up, demo creation, pairing and scanning
-- [ ] Audit log covers every administrative change
+- [x] Rate limits on sign-in, sign-up, demo creation, pairing and scanning
+- [x] Audit log covers every administrative change
 - [ ] Health check used by the host
 - [ ] CI runs type check, lint, unit, integration and end-to-end tests
 
 ### Trust
 
 - [ ] Privacy policy and terms, reviewed by the owner
-- [ ] Data export, workspace deletion and account deletion work
-- [ ] README with architecture and screenshots
+- [x] Data export, workspace deletion and account deletion work
+- [x] README with architecture and screenshots

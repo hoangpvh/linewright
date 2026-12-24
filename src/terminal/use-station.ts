@@ -5,8 +5,9 @@ import { classify, normalizeCode } from "@/domain/codes";
 import type { Snapshot } from "./engine";
 import { advance, type Effect, type Flow, findOrder, IDLE, type Input, judgesHere } from "./flow";
 import { play } from "./sound";
+import type { LogEntry } from "./store";
 import type { Terminal } from "./use-terminal";
-import { SIGNAL, type Verdict, verdictOf } from "./verdict";
+import { onceAnswered, SIGNAL, type Verdict, verdictOf } from "./verdict";
 import { WedgeReader } from "./wedge";
 
 const SHOW_CHECKING_AFTER_MS = 200;
@@ -102,10 +103,13 @@ export function useStation(
     return give(classify(normalizeCode(text)));
   };
 
-  const allSent = snapshot.queued === 0;
-  useEffect(() => {
-    if (allSent) setVerdict((shown) => (shown?.kind === "saved" ? null : shown));
-  }, [allSent]);
+  const showAnswer = useEffectEvent((shown: Verdict | null, log: LogEntry[]) => {
+    const next = onceAnswered(shown, log);
+    if (next === shown) return;
+    if (next) show(next);
+    else setVerdict(null);
+  });
+  useEffect(() => showAnswer(verdict, snapshot.recent), [verdict, snapshot.recent]);
 
   const fromScanner = useEffectEvent(scan);
   useEffect(() => {

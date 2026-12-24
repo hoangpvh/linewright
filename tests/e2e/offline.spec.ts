@@ -18,7 +18,9 @@ test("a station without a network opens again, keeps scanning and delivers in or
   const unit = (n: number) => `${order}-000${n}`;
 
   await page.goto(`${office}/lots`);
-  const lots = await page.locator("main tbody td:first-child").allTextContents();
+  const lotCodes = page.locator("main tbody td:first-child");
+  await expect(lotCodes.first()).toBeVisible();
+  const lots = await lotCodes.allTextContents();
 
   await page.goto(`${office}/floor`);
   await connectStation(page, "ASM-1").click();
@@ -59,8 +61,20 @@ test("a station without a network opens again, keeps scanning and delivers in or
     await expect(page.getByText(/waiting to be sent/i)).toHaveCount(0);
   });
 
+  await test.step("the server answers late", async () => {
+    await page.route("**/api/scans", async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, 4000));
+      await route.continue();
+    });
+    await scan(page, unit(4));
+    await expect(panel.getByText("Saved here")).toBeVisible();
+    await expect(panel.getByText("Passed")).toBeVisible();
+    await expect(panel.getByText("0004", { exact: true })).toBeVisible();
+    await page.unroute("**/api/scans");
+  });
+
   await page.goto(`${office}/orders/${order}`);
-  await expect(page.getByText("On the line")).toHaveCount(3 + 1);
+  await expect(page.getByText("On the line")).toHaveCount(4 + 1);
   for (const [n, count] of [
     [1, 1],
     [2, 1],

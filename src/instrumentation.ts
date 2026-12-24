@@ -6,9 +6,18 @@ export async function register() {
   const { SENTRY_DSN, APP_ENV, APP_RELEASE } = env();
   if (SENTRY_DSN) {
     const sentry = await import("@sentry/nextjs");
-    const { quietOptions } = await import("@/monitoring/options");
+    const { quietOptions, withoutVisitCounts } = await import("@/monitoring/options");
     const { reportErrorsTo } = await import("@/server/log");
-    sentry.init({ dsn: SENTRY_DSN, environment: APP_ENV, release: APP_RELEASE, ...quietOptions });
+    sentry.init({
+      dsn: SENTRY_DSN,
+      environment: APP_ENV,
+      release: APP_RELEASE,
+      ...quietOptions,
+      integrations: (defaults) => [
+        ...withoutVisitCounts(defaults).filter(({ name }) => name !== "Http"),
+        sentry.httpIntegration({ sessions: false, disableIncomingRequestSpans: true }),
+      ],
+    });
     reportErrorsTo((error, event, fields) =>
       sentry.captureException(error, { tags: { event }, extra: fields }),
     );

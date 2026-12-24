@@ -9,6 +9,7 @@ import { db } from "./db/client";
 import * as schema from "./db/schema";
 import { sendLinkEmail } from "./email";
 import { env } from "./env";
+import { log } from "./log";
 
 function create() {
   const { APP_URL, APP_ENV, AUTH_SECRET, CLIENT_IP_HEADER } = env();
@@ -57,6 +58,11 @@ function create() {
         "/send-verification-email": { window: 3600, max: 5 },
         "/get-session": false,
       },
+    },
+    logger: {
+      level: "error",
+      log: (_level, message, ...details) =>
+        log.error("auth", details.find((detail) => detail instanceof Error) ?? message),
     },
     advanced: {
       cookiePrefix: "lw",

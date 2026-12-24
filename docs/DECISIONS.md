@@ -71,3 +71,43 @@ TypeScript 7 is the native compiler. It has no JavaScript API yet, so ESLint's T
 ## 12. Colour only for exceptions
 
 The interface is grey and black. Green, amber and red mean pass, wait and stop, and nothing else uses them. This follows the practice for operator displays known as high-performance HMI (ISA-101): if everything is colourful, an alarm is not visible. Every colour is paired with a word or a shape.
+
+## 13. Exactly once is made of three small parts
+
+Every tutorial says that exactly-once delivery is impossible, and it is. What is possible is delivering at least once and applying once. The tablet repeats a scan until it is answered. The server locks the tablet's row, returns the stored answer for an id it knows, and otherwise accepts only the next number. The effect and the answer commit together.
+
+The number is what keeps the order. If tablet and server disagree about it, because the tablet lost its storage or the server was restored from a backup, the server says which number it expects and the tablet renumbers what it still holds. The ids stay, so nothing counts twice.
+
+## 14. A scan made without a network may wait, a scan made with one may not
+
+If two stations were offline and the later one reconnects first, its unit seems to have skipped a step. For a scan made offline the server cannot know yet, so it holds the scan until the missing one arrives or a line leader decides. For a scan made online the operator is standing there with the unit, so the answer is a clear stop.
+
+A tablet waits 2.5 seconds for an answer. Then it says "Saved here" and lets the operator go on. When the answer comes, it replaces that message.
+
+## 15. Reading must not wait for writing
+
+A station asks for its state often. The first version also noted "last seen" on the tablet's row in the same transaction, and so it waited behind every scan of that tablet. Under load the requests piled up. Now the state is read without a lock, "last seen" is written at most every ten seconds, and a station has one such request open at a time. The integration tests went from 48 to 8 seconds.
+
+## 16. History is ordered by the time of recording, taken from the clock
+
+Events of one unit can carry the same scan time. The tiebreaker is the time of recording. `now()` in PostgreSQL is the start of the transaction, so a transaction that waited for a lock looked older than the one it waited for. The column uses `clock_timestamp()`. The chaos test found this.
+
+## 17. Rate limits are counted in PostgreSQL
+
+Limits in memory are gone after a restart and multiply with every instance. One small table costs one write per limited request, which is nothing at this size.
+
+## 18. Error reports carry no personal data
+
+Only errors are sent: no traces, no visit counts, no recordings. Invitation and password links are secrets, so they are cut out of addresses. A failed query normally carries the values it ran with, such as an email address; those are removed before the error is logged or sent.
+
+Address, environment and release of the error service are read when the server starts, so staging and production run the same code from the same Dockerfile.
+
+## 19. A backup is a backup after it was restored
+
+The nightly job restores its own dump into an empty database and compares a hash of every table with the source. Only then is it encrypted and stored. GitHub Actions does this for nothing, and the copy lies at another company than the database.
+
+_Cost:_ files of a public repository can be downloaded by anyone who is signed in to GitHub, so everything depends on the encryption. Only the public key is in the repository. GitHub pauses schedules after 60 quiet days.
+
+## 20. Two health checks
+
+`/api/health` says that the process works, and the host restarts the machine if it does not. `/api/ready` also asks the database. If the host used the second one, a sleeping database would cause restarts that help nobody.

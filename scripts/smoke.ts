@@ -37,3 +37,13 @@ check("content security policy is set", Boolean(home.headers.get("content-securi
 check("transport security is set", Boolean(home.headers.get("strict-transport-security")));
 check("a stranger cannot open an office", (await get("/w/unknown")).url.includes("/sign-in"));
 check("a stranger cannot read a station", (await get("/t/unknown/api/state")).status === 401);
+
+const guess = () =>
+  fetch(new URL("/api/auth/sign-in/email", address), {
+    method: "POST",
+    headers: { "content-type": "application/json", origin: new URL(address).origin },
+    body: JSON.stringify({ email: "nobody@example.com", password: "a wrong password" }),
+  });
+let last = await guess();
+for (let i = 0; i < 9 && last.status !== 429; i++) last = await guess();
+check("guessing passwords is stopped", last.status === 429);

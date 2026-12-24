@@ -18,9 +18,15 @@ export function scrub(event: ErrorEvent): ErrorEvent {
   return event;
 }
 
+const VISIT_COUNTS = ["BrowserSession", "ProcessSession"];
+
+export function withoutVisitCounts<T extends { name: string }>(integrations: T[]): T[] {
+  return integrations.filter(({ name }) => !VISIT_COUNTS.includes(name));
+}
+
 /** Errors only: no traces, no session recordings, and nothing that identifies a person. */
 export const quietOptions = {
-  tracesSampleRate: 0,
+  integrations: withoutVisitCounts,
   dataCollection: {
     userInfo: false,
     cookies: false,

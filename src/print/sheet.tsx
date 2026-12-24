@@ -7,13 +7,26 @@ export type LabelSize = (typeof labelSizes)[number];
 
 const PER_SHEET = 24;
 
-export type Label = { id: string; code: string; text: string; line1: string; line2?: string };
+export type Label = {
+  id: string;
+  code: string;
+  /** The part of the code that people read out. A narrow label shows it large, on a line of its own. */
+  number?: string;
+  text: string;
+  line1: string;
+  line2?: string;
+};
 
 function LabelFace({ label, size, symbol }: { label: Label; size: LabelSize; symbol: SymbolKind }) {
-  const { code, text, line1, line2 } = label;
+  const { code, number, text, line1, line2 } = label;
+  const narrow = size === "roll" && symbol === "qr";
   const words = (
     <div className="min-w-0 leading-tight">
-      <p className="font-code text-[9.5pt] font-bold break-all">{code}</p>
+      <p className="font-code text-[9.5pt] font-bold break-all">
+        {code}
+        {number && !narrow && `-${number}`}
+      </p>
+      {number && narrow && <p className="font-code text-[18pt] leading-none font-bold">{number}</p>}
       <p className="truncate text-[7.5pt]">{line1}</p>
       {line2 && <p className="truncate text-[7.5pt]">{line2}</p>}
     </div>

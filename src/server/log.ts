@@ -1,3 +1,5 @@
+import { withoutValues } from "./db/query-error";
+
 type Fields = Record<string, unknown>;
 type Reporter = (error: unknown, event: string, fields: Fields) => void;
 
@@ -16,7 +18,8 @@ function write(level: "info" | "warn" | "error", event: string, fields: Fields):
 export const log = {
   info: (event: string, fields: Fields = {}) => write("info", event, fields),
   warn: (event: string, fields: Fields = {}) => write("warn", event, fields),
-  error: (event: string, error: unknown, fields: Fields = {}) => {
+  error: (event: string, failure: unknown, fields: Fields = {}) => {
+    const error = withoutValues(failure);
     write("error", event, {
       ...fields,
       message: error instanceof Error ? error.message : String(error),

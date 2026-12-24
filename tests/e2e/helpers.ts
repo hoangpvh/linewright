@@ -64,9 +64,35 @@ export async function openDemo(page: Page): Promise<string> {
   return new URL(page.url()).pathname;
 }
 
-/** Types like a USB scanner: the keys arrive in one burst and Enter ends them. */
+const PUNCTUATION: Record<string, string> = { "-": "Minus", _: "Minus", ":": "Semicolon", ".": "Period" };
+
+function physicalKey(character: string): string {
+  if (/[A-Z]/.test(character)) return `Key${character}`;
+  if (/\d/.test(character)) return `Digit${character}`;
+  return PUNCTUATION[character] ?? character;
+}
+
+/**
+ * Types like a USB scanner: a key every 5 ms, and Enter at the end. The time of each key is given, as hardware does.
+ * Without it a busy computer would stretch the burst, and the station would take it for a person who types.
+ */
 export async function scan(page: Page, code: string) {
-  await Promise.all([...code, "Enter"].map((key) => page.keyboard.press(key)));
+  const keyboard = await page.context().newCDPSession(page);
+  const start = Date.now() / 1000;
+  await Promise.all(
+    [...code, "Enter"].flatMap((key, index) => {
+      const press = {
+        key,
+        code: physicalKey(key),
+        modifiers: /[A-Z:_]/.test(key) && key !== "Enter" ? 8 : 0,
+        timestamp: start + index * 0.005,
+      };
+      return (["keyDown", "keyUp"] as const).map((type) =>
+        keyboard.send("Input.dispatchKeyEvent", { type, ...press }),
+      );
+    }),
+  );
+  await keyboard.detach();
 }
 
 /** Reads a pairing code in the office and types it on another device that has no login. */

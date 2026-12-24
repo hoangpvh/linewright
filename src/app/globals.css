@@ -203,6 +203,7 @@
 }
 
 @page {
+  size: A4;
   margin: 12mm;
 }
 @page sheet {
@@ -220,6 +221,10 @@
 .paper-roll {
   page: roll;
   break-after: page;
+}
+.paper-sheet:last-child,
+.paper-roll:last-child {
+  break-after: auto;
 }
 @media print {
   body {

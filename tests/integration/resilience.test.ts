@@ -120,6 +120,34 @@ describe("a station without a network", () => {
     });
   });
 
+  it("agrees on numbering again after the server was restored from an older backup", async () => {
+    const shop = await makeWorkshop();
+    const order = await shop.release(2);
+    const { engine, network } = await tablet(shop, "A1");
+    engine.stop();
+    const store = await TerminalStore.open(randomUUID());
+    const numberFarAheadOfTheServer = 50;
+    await store.renumber(numberFarAheadOfTheServer);
+    const ahead = new TerminalEngine(store, network, { backoffMs: { first: 2, max: 20 } });
+    engines.push(ahead);
+    await ahead.start();
+    await ahead.setOperator({ id: shop.operatorId, name: "Operator", until: null });
+    for (const [type, code] of [
+      ["start_order", order.code],
+      ["load_lot", "LED-A"],
+      ["pass", `${order.code}-0001`],
+      ["pass", `${order.code}-0002`],
+    ] as const)
+      expect(await ahead.submit({ type, code })).toMatchObject({ outcome: "accepted" });
+    await shop.run(async (tx) => {
+      const stored = await rows<{ seq: number }>(
+        tx,
+        sql`select seq::int as seq from scan_event order by seq`,
+      );
+      expect(stored.map((s) => s.seq)).toEqual([1, 2, 3, 4]);
+    });
+  });
+
   it("stops when the tablet was unpaired, and keeps what it holds", async () => {
     const shop = await makeWorkshop();
     const { device } = await tablet(shop, "A1");
@@ -160,20 +188,25 @@ describe("a station that asks how things are", () => {
     let open = 0;
     let mostOpen = 0;
     let asked = 0;
+    const firstRead = Promise.withResolvers<void>();
+    const firstDelivery = Promise.withResolvers<void>();
     network.state = async () => {
       asked += 1;
       open += 1;
       mostOpen = Math.max(mostOpen, open);
       const answer = await ask();
-      await pause(asked === 1 ? 60 : 1);
+      firstRead.resolve();
+      await firstDelivery.promise;
       open -= 1;
       return answer;
     };
     const first = await shop.release(1);
-    void engine.retryNow();
-    await pause(20);
+    const early = engine.retryNow();
+    await firstRead.promise;
     const second = await shop.release(1);
-    await Promise.all([engine.retryNow(), engine.retryNow(), engine.retryNow()]);
+    const late = [engine.retryNow(), engine.retryNow(), engine.retryNow()];
+    firstDelivery.resolve();
+    await Promise.all([early, ...late]);
     await expect.poll(() => engine.current().state?.orders.map((o) => o.code)).toContain(second.code);
     await pause(20);
     expect(engine.current().state?.orders.map((o) => o.code)).toEqual([first.code, second.code]);

@@ -27,7 +27,14 @@ export default async function LabelsPage({ params, searchParams }: PageProps<"/w
   const to = Math.min(numberParam(query.to, order.qty, order.qty), from + MAX_LABELS - 1);
   const labels = Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => {
     const serial = serialNumber(order.code, from + i);
-    return { id: serial, code: serial, text: serial, line1: order.itemCode, line2: order.itemName };
+    return {
+      id: serial,
+      code: order.code,
+      number: serial.slice(order.code.length + 1),
+      text: serial,
+      line1: order.itemCode,
+      line2: order.itemName,
+    };
   });
   const t = await getTranslations("print");
   return (

@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
 import { env } from "../env";
+import { withoutValues } from "./query-error";
 import * as schema from "./schema";
 
 type Database = NodePgDatabase<typeof schema>;
@@ -27,9 +28,17 @@ export function db(): Database {
   return drizzle(pool(), { schema, casing: "snake_case" });
 }
 
+async function transaction<T>(work: (tx: Tx) => Promise<T>): Promise<T> {
+  try {
+    return await db().transaction(work);
+  } catch (error) {
+    throw withoutValues(error);
+  }
+}
+
 /** Runs in a transaction that sees one workshop. Without it, row-level security hides every tenant row. */
 export function inWorkspace<T>(workspaceId: string, work: (tx: Tx) => Promise<T>): Promise<T> {
-  return db().transaction(async (tx) => {
+  return transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.workspace_id', ${workspaceId}, true)`);
     return work(tx);
   });
@@ -37,7 +46,7 @@ export function inWorkspace<T>(workspaceId: string, work: (tx: Tx) => Promise<T>
 
 /** Runs in a transaction that sees only the memberships of one signed-in person. */
 export function asUser<T>(userId: string, work: (tx: Tx) => Promise<T>): Promise<T> {
-  return db().transaction(async (tx) => {
+  return transaction(async (tx) => {
     await tx.execute(sql`select set_config('app.user_id', ${userId}, true)`);
     return work(tx);
   });
