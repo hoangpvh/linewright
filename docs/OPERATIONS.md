@@ -13,7 +13,7 @@ Both hosted environments run the same revision. Everything that differs is read 
 
 ## Settings
 
-Set in each Vercel project, for its environment "Production":
+Set in each Vercel project, for its environment "Production", by `scripts/connect.ts`:
 
 | Name            | Value                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------- |
@@ -42,14 +42,22 @@ Every step with a password, key or payment card is done by the owner. Values go 
 4. **Apps.** Create one Vercel project per environment, with Node.js 24 and the function region Singapore:
 
    ```bash
-   vercel project add linewright-staging
-   vercel project add linewright
+   vercel project create linewright-staging
+   vercel project create linewright
    ```
 
-5. **Settings of the app.** Enter the lines from the table above in each project under Settings, Environment Variables, marked as sensitive.
-6. **Address.** Add the subdomain to the project `linewright` under Settings, Domains. It shows the DNS record that the subdomain needs, if any.
-7. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key for `BACKUP_PUBLIC_KEY`.
-8. **GitHub.** Create the environments `staging`, `production` (with the owner as required reviewer) and `backup`, and fill in the secrets and variables listed above. `vercel tokens create <name> --project <project>` makes a token that can reach only that project.
+5. **Tokens.** Create one Vercel token per environment, limited to its project: `vercel tokens create <name> --project <project>`. It cannot reach the other projects of the account.
+6. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key.
+7. **Connect.** This asks for the addresses and keys from the steps above, makes the other secrets itself, and stores everything at Vercel and GitHub. What is secret is not shown while it is typed:
+
+   ```bash
+   node scripts/connect.ts staging
+   node scripts/connect.ts production
+   ```
+
+   It also creates the GitHub environments. They accept only the branch `main`, and `production` waits for the owner's approval.
+
+8. **Address.** Add the subdomain to the project `linewright` under Settings, Domains. It shows the DNS record that the subdomain needs, if any.
 9. Set the repository variable `DEPLOY` to `on` and push to `main`.
 
 ## Deploying
