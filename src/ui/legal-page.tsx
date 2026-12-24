@@ -10,7 +10,8 @@ export async function LegalPage({ page, sections }: { page: Page; sections: Reco
   const t = await getTranslations("legal");
   const format = await getFormatter();
   const text = (key: string) =>
-    t.rich(`${page}.${key}` as "privacy.s1.a", {
+    t.rich(`${page}.${key}` as "privacy.s4.a", {
+      errorReports: env().SENTRY_DSN ? "yes" : "no",
       privacy: (chunks) => (
         <Link href="/privacy" className="underline">
           {chunks}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
+import { env } from "@/server/env";
 import { LegalPage } from "@/ui/legal-page";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -11,7 +12,7 @@ export default function PrivacyPage() {
     <LegalPage
       page="privacy"
       sections={{
-        s1: ["a", "b", "c", "d"],
+        s1: ["a", "b", "c", ...(env().SENTRY_DSN ? ["d"] : [])],
         s2: ["a"],
         s3: ["a"],
         s4: ["a"],
