@@ -122,7 +122,7 @@ _Cost:_ files of a public repository can be downloaded by anyone who is signed i
 
 ## 21. A lock in front of the whole site
 
-Production can ask for one shared name and password before anything is shown (HTTP Basic Auth, checked in `src/proxy.ts`). It decides who may look at the site. Accounts, roles and row-level security still decide who may see what, so nothing depends on the lock.
+Staging and production ask for one shared name and password before anything is shown (HTTP Basic Auth, checked in `src/proxy.ts`). It decides who may look at the site. Accounts, roles and row-level security still decide who may see what, so nothing depends on the lock.
 
 Paired devices are let through to their own check. A tablet runs for months without anybody who could type a password, and it takes a 401 as "disconnected for good", so the lock would have cut off every station.
 

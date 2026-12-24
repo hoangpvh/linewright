@@ -34,13 +34,13 @@ The app never receives the owner's database address. Only migrations and backups
 
 ### Locking a site
 
-With the secret `BASIC_AUTH` the whole site asks for one shared name and password. The value is `name:password`, with at least 8 characters in the password. The command asks for it without showing it:
+Staging and production are both locked, each with a login of its own. With the secret `BASIC_AUTH` the whole site asks for one shared name and password. The value is `name:password`, with at least 8 characters in the password. The command asks for it without showing it:
 
 ```bash
 gh secret set BASIC_AUTH --env production
 ```
 
-It takes effect with the next release. To open the site, delete the secret and release again:
+For the other site, use `--env staging`. It takes effect with the next release. To open the site, delete the secret and release again:
 
 ```bash
 gh secret delete BASIC_AUTH --env production
