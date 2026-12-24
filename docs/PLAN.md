@@ -169,6 +169,6 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 
 ### Trust
 
-- [ ] Privacy policy and terms, reviewed by the owner
+- [x] Privacy policy and terms, reviewed by the owner
 - [x] Data export, workspace deletion and account deletion work
 - [x] README with architecture and screenshots
