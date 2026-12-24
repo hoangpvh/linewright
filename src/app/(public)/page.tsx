@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { getTranslations } from "next-intl/server";
+import Image from "next/image";
+import { getLocale, getTranslations } from "next-intl/server";
 import { product } from "@/config/product";
 import { currentUser } from "@/server/access";
 import { LinkButton } from "@/ui/button";
@@ -14,11 +15,17 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: { absolute: title }, description, openGraph: { title, description, type: "website" } };
 }
 
-const QUESTIONS = ["q1", "q2", "q3", "q4"] as const;
+const QUESTIONS = [
+  { key: "q1", shot: "board" },
+  { key: "q2", shot: "station" },
+  { key: "q3", shot: "lot" },
+  { key: "q4", shot: "offline" },
+] as const;
 const NEEDS = ["n1", "n2", "n3"] as const;
 
 export default async function HomePage() {
   const t = await getTranslations("landing");
+  const locale = await getLocale();
   const user = await currentUser();
   return (
     <>
@@ -45,11 +52,23 @@ export default async function HomePage() {
       <section className="border-y border-rule bg-panel">
         <div className="mx-auto max-w-7xl px-5 py-14 lg:py-20">
           <h2 className="max-w-[18ch] text-4xl sm:text-5xl">{t("questions.title")}</h2>
-          <dl className="mt-10 grid gap-x-12 gap-y-10 md:grid-cols-2">
-            {QUESTIONS.map((key) => (
-              <div key={key} className="border-t-2 border-ink pt-4">
-                <dt className="font-head text-2xl font-semibold">{t(`questions.${key}.q`)}</dt>
-                <dd className="mt-2 max-w-[58ch] text-ink-2">{t(`questions.${key}.a`)}</dd>
+          <dl className="mt-10 grid gap-x-12 gap-y-14 md:grid-cols-2">
+            {QUESTIONS.map(({ key, shot }) => (
+              <div key={key} className="flex flex-col">
+                <dt className="border-t-2 border-ink pt-4 font-head text-2xl font-semibold">
+                  {t(`questions.${key}.q`)}
+                </dt>
+                <dd className="mt-2 flex flex-1 flex-col justify-between gap-5">
+                  <p className="max-w-[58ch] text-ink-2">{t(`questions.${key}.a`)}</p>
+                  <Image
+                    src={`/shots/${locale}/${shot}.webp`}
+                    alt={t(`shots.${shot}`)}
+                    width={1280}
+                    height={800}
+                    unoptimized
+                    className="h-auto w-full rounded border border-ink"
+                  />
+                </dd>
               </div>
             ))}
           </dl>

@@ -24,7 +24,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
         <header className="bg-steel text-on-steel">
           <nav
             aria-label={t("nav")}
-            className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3"
+            className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 gap-y-2 px-5 py-3 sm:gap-x-6"
           >
             <Link href="/" aria-label={`${product.name}, ${t("home")}`} className="mr-auto no-underline">
               <Brand />

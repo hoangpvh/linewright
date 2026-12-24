@@ -261,6 +261,7 @@ export async function createDemo(
       leader: people.find((p) => p.role === "line_leader")!.id,
     };
     const example = await loadExample(tx, actor, locale);
+    await tx.update(lot).set({ receivedAt: new Date(now.getTime() - 3 * 24 * HOUR) });
     const { window } = await shiftNow(tx, now);
     const start = window!.start.getTime();
     const common = { example, staff, random };

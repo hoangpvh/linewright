@@ -45,10 +45,10 @@
     }
   },
   "shots": {
-    "board": "Bảng trực tiếp của chuyền trên màn hình treo tường",
-    "station": "Màn hình trạm từ chối sản phẩm bị bỏ sót công đoạn",
-    "trace": "Toàn bộ lịch sử của một sản phẩm",
-    "offline": "Trạm vẫn làm việc khi không có mạng"
+    "board": "Bảng trực tiếp của chuyền: sản lượng so với kế hoạch, trạng thái từng trạm và lỗi trong ca",
+    "station": "Màn hình trạm từ chối một sản phẩm vì công đoạn trước bị bỏ sót",
+    "lot": "Trang của một lô bị chặn với danh sách sản phẩm đã dùng lô đó",
+    "offline": "Màn hình trạm khi mất mạng: lượt quét được lưu lại và gửi sau"
   },
   "needs": {
     "title": "Cần gì để bắt đầu",

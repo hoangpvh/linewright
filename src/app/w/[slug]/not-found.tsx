@@ -1,1 +1,1 @@
-export { default } from "@/app/not-found";
+export { Missing as default } from "@/ui/missing";

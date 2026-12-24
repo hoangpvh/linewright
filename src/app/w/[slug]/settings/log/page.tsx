@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
+import { AuditDetail } from "@/office/audit-detail";
 import { listAudit } from "@/server/services/listings";
 import { FORMER_MEMBER } from "@/server/services/people";
 import { first, openPage } from "@/server/web";
@@ -50,13 +51,7 @@ export default async function AuditPage({ params, searchParams }: PageProps<"/w/
                     <Code>{entry.subject}</Code>
                   </td>
                   <td className="text-sm break-words text-ink-2">
-                    {Object.entries(entry.detail)
-                      .filter(([, value]) => value !== null && value !== "")
-                      .map(
-                        ([key, value]) =>
-                          `${key}: ${typeof value === "object" ? JSON.stringify(value) : value}`,
-                      )
-                      .join(", ")}
+                    <AuditDetail action={entry.action} detail={entry.detail} />
                   </td>
                 </tr>
               ))}

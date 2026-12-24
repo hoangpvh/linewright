@@ -45,10 +45,10 @@
     }
   },
   "shots": {
-    "board": "The live board of a line on a wall screen",
-    "station": "A station screen refusing a unit that skipped a step",
-    "trace": "The full history of one unit",
-    "offline": "A station that keeps working without a network"
+    "board": "The live board of a line: output against the plan, the state of every station and the defects of the shift",
+    "station": "A station screen that refuses a unit: the step before was skipped",
+    "lot": "The page of a blocked lot with the units that contain it",
+    "offline": "A station screen without a network: the scan is saved and sent later"
   },
   "needs": {
     "title": "What it takes to start",

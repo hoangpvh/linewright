@@ -27,6 +27,8 @@ const STATIONS = {
 } as const;
 type StationCode = keyof typeof STATIONS;
 
+const PIECES = text("pcs", "cái");
+
 const ITEMS = {
   "PLUG-W1": { kind: "product", name: text("Wi-Fi smart plug", "Ổ cắm thông minh Wi-Fi") },
   "PCBA-W1": { kind: "subassembly", name: text("Control board", "Bo điều khiển") },
@@ -87,13 +89,13 @@ const ROUTE: {
   },
   { name: text("Packing", "Đóng gói"), kind: "process", cycle: 45, at: ["PAK-1"], traced: [] },
 ];
-const LOTS: [item: ItemCode, code: string, supplier: string, qty: string][] = [
-  ["PCB-W1", "PCB-6L01", "Supplier A", "1500"],
-  ["MCU-32", "MCU-6L07", "Supplier B", "1500"],
-  ["RLY-16", "RLY-6K22", "Supplier B", "1500"],
-  ["CAP-470", "CAP-6K15", "Supplier C", "3000"],
-  ["CAP-470", "CAP-6L02", "Supplier C", "3000"],
-  ["HSG-W1", "HSG-6L03", "Supplier D", "1500"],
+const LOTS: [item: ItemCode, code: string, supplier: Text, qty: string][] = [
+  ["PCB-W1", "PCB-6L01", text("Supplier A", "NCC A"), "1500"],
+  ["MCU-32", "MCU-6L07", text("Supplier B", "NCC B"), "1500"],
+  ["RLY-16", "RLY-6K22", text("Supplier B", "NCC B"), "1500"],
+  ["CAP-470", "CAP-6K15", text("Supplier C", "NCC C"), "3000"],
+  ["CAP-470", "CAP-6L02", text("Supplier C", "NCC C"), "3000"],
+  ["HSG-W1", "HSG-6L03", text("Supplier D", "NCC D"), "1500"],
 ];
 
 export type Example = {
@@ -125,7 +127,7 @@ export async function loadExample(tx: Tx, actor: Actor, locale: Locale): Promise
       code,
       name: spec.name[locale],
       kind: spec.kind,
-      unit: "unit" in spec ? spec.unit : "pcs",
+      unit: "unit" in spec ? spec.unit : PIECES[locale],
       roundingStep: "step" in spec ? spec.step : "1",
       reworkLimit: 3,
     });
@@ -152,7 +154,7 @@ export async function loadExample(tx: Tx, actor: Actor, locale: Locale): Promise
       workspaceId: actor.workspaceId,
       itemId: items[code],
       code: lotCode,
-      supplier,
+      supplier: supplier[locale],
       qtyReceived,
     })),
   );

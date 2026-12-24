@@ -1,16 +1,19 @@
-import { getTranslations } from "next-intl/server";
-import { LinkButton } from "@/ui/button";
-import { Narrow } from "@/ui/narrow";
+import Link from "next/link";
+import { product } from "@/config/product";
+import { Brand } from "@/ui/brand";
+import { Missing } from "@/ui/missing";
 
-export default async function NotFound() {
-  const t = await getTranslations("common");
+export default function NotFound() {
   return (
-    <Narrow>
-      <h1 className="text-4xl">{t("missing_title")}</h1>
-      <p className="mt-4 mb-6 text-ink-2">{t("missing_body")}</p>
-      <LinkButton href="/workshops" look="line">
-        {t("missing_home")}
-      </LinkButton>
-    </Narrow>
+    <>
+      <header className="bg-steel px-5 py-3 text-on-steel">
+        <Link href="/" aria-label={product.name} className="inline-block no-underline">
+          <Brand />
+        </Link>
+      </header>
+      <main>
+        <Missing />
+      </main>
+    </>
   );
 }
