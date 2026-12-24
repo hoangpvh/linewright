@@ -4,7 +4,7 @@
 
 A small manufacturing execution system (MES) for a workshop that assembles electronics. Planners release work orders, operators scan units through the line on a tablet, and everybody sees on a wall screen whether the line is on pace. When a material lot turns out bad, one search lists every unit that contains it.
 
-It is a personal project. All factory data in it is made up.
+It is a personal project. All factory data in it is made up. It runs at https://linewright.hoangworks.io.vn, behind a shared login.
 
 | Live board on a wall screen                                            | Station tablet                                                       |
 | ---------------------------------------------------------------------- | -------------------------------------------------------------------- |

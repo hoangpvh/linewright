@@ -143,7 +143,7 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 
 ### Product
 
-- [ ] A stranger can sign up, set up a product and a line, release an order, scan units to the end, trace one and watch the live board, on the live address
+- [x] A stranger can sign up, set up a product and a line, release an order, scan units to the end, trace one and watch the live board, on the live address
 - [x] Every screen has finished loading, empty, error and success states
 - [x] Every screen is complete in English and Vietnamese
 - [x] Every screen works with the keyboard and has no serious accessibility findings
@@ -159,7 +159,7 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 
 ### Operations
 
-- [ ] Staging and production are separate, with separate databases and secrets
+- [x] Staging and production are separate, with separate databases and secrets
 - [ ] Errors are reported with release and environment
 - [ ] Nightly encrypted backup, and a restore that was actually run
 - [x] Rate limits on sign-in, sign-up, demo creation, pairing and scanning
