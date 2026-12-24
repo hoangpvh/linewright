@@ -1,0 +1,13 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "regions": ["sin1"],
+  "git": { "deploymentEnabled": false },
+  "functions": {
+    "src/app/board/**/stream/route.ts": { "supportsCancellation": true },
+    "src/app/t/**/api/board/route.ts": { "supportsCancellation": true }
+  },
+  "schedules": {
+    "housekeeping": { "schedule": "30 19 * * *", "path": "/api/housekeeping", "requestMethod": "GET" }
+  }
+}

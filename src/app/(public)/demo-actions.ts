@@ -1,11 +1,13 @@
 "use server";
 
 import { headers } from "next/headers";
+import { after } from "next/server";
 import { getLocale } from "next-intl/server";
 import { isTimeZone } from "@/domain/shift";
 import { currentUser, listWorkspaces } from "@/server/access";
 import { type ActionResult, answer } from "@/server/actions";
 import { auth } from "@/server/auth";
+import { log } from "@/server/log";
 import { clientIp, enforceLimit } from "@/server/rate-limit";
 import { createDemo, demoIsStale } from "@/server/services/demo";
 import { purgeExpired } from "@/server/services/housekeeping";
@@ -26,7 +28,7 @@ export async function openDemo(timezone: string): Promise<ActionResult<string>> 
       await getLocale(),
       isTimeZone(timezone) ? timezone : "Asia/Ho_Chi_Minh",
     );
-    void purgeExpired().catch(() => {});
+    after(() => purgeExpired().catch((error) => log.error("housekeeping.failed", error)));
     return `/w/${demo.slug}`;
   });
 }

@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { BoardSnapshot } from "@/domain/board";
 import { db, inWorkspace, rows } from "@/server/db/client";
 import { user, workspace } from "@/server/db/schema";
@@ -78,9 +78,7 @@ describe("live board", () => {
     const { a1 } = await startLine(shop, order.code);
     const abort = new AbortController();
     const boards = await Promise.all(
-      [1, 2].map(async () =>
-        watchBoard(await boardStream(shop.id, shop.lineId, abort.signal, async () => true)),
-      ),
+      [1, 2].map(async () => watchBoard(await openStream(shop, abort.signal))),
     );
     for (const board of boards) await board.until((x) => x.stations[0]!.passed === 0);
     await new Promise((resolve) => setTimeout(resolve, 400));
@@ -94,10 +92,40 @@ describe("live board", () => {
   it("stops as soon as the viewer has lost access", async () => {
     const shop = await makeWorkshop();
     const signal = new AbortController().signal;
-    const board = watchBoard(await boardStream(shop.id, shop.lineId, signal, async () => false));
+    const board = watchBoard(await openStream(shop, signal, { mayWatch: async () => false }));
     await expect(board.until(() => false)).rejects.toThrow("stream ended");
   });
+
+  it("asks the viewer to renew before the stream ends", async () => {
+    const shop = await makeWorkshop();
+    const onEnd = vi.fn();
+    const response = await openStream(shop, new AbortController().signal, { seconds: 0.2, onEnd });
+    const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
+    let text = "";
+    while (!text.includes("event: renew")) text += (await reader.read()).value;
+    expect(text).toMatch(/^data: /);
+    expect(onEnd).not.toHaveBeenCalled();
+    await reader.cancel();
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
+
+  it("gives one picture and ends when the live allowance is used up", async () => {
+    const shop = await makeWorkshop();
+    const onEnd = vi.fn();
+    const response = await openStream(shop, new AbortController().signal, { seconds: 0, onEnd });
+    const [, data] = (await response.text()).match(/^event: later\ndata: (.*)\n\n$/)!;
+    expect(JSON.parse(data!).line.id).toBe(shop.lineId);
+    expect(onEnd).toHaveBeenCalledOnce();
+  });
 });
+
+function openStream(
+  shop: { id: string; lineId: string },
+  signal: AbortSignal,
+  viewing: Partial<Parameters<typeof boardStream>[3]> = {},
+) {
+  return boardStream(shop.id, shop.lineId, signal, { mayWatch: async () => true, seconds: 60, ...viewing });
+}
 
 function watchBoard(response: Response) {
   const reader = response.body!.pipeThrough(new TextDecoderStream()).getReader();
@@ -287,8 +315,13 @@ describe("demo workshops", () => {
       .update(user)
       .set({ createdAt: new Date(Date.now() - 26 * 3_600_000) })
       .where(eq(user.id, visitorId));
-    await purgeExpired();
-    expect(await inWorkspace(demo.id, (tx) => countRows(tx, "unit"))).toBe(0);
+    // Another test file may hold the lock of the clean-up at this moment.
+    await expect
+      .poll(async () => {
+        await purgeExpired();
+        return inWorkspace(demo.id, (tx) => countRows(tx, "unit"));
+      })
+      .toBe(0);
     expect(await db().select().from(user).where(eq(user.id, visitorId))).toEqual([]);
     expect(await real.run((tx) => tx.select().from(workspace))).toHaveLength(1);
   });

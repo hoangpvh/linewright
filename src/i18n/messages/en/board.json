@@ -1,6 +1,7 @@
 {
   "title": "Live board, {line}",
   "live": "Live",
+  "periodic": "Every 30 seconds",
   "reconnecting": "No connection. Figures from {time}",
   "shift": "{name}, {from} to {to}",
   "shift_over": "{name} is over",

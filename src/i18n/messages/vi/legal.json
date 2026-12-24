@@ -21,7 +21,7 @@
     },
     "s4": {
       "t": "Lưu ở đâu và ai xử lý",
-      "a": "Máy chủ: Fly.io, tại Singapore. Cơ sở dữ liệu: Neon, tại Singapore. Email: Resend. Báo cáo lỗi: Sentry. Bản sao lưu đã mã hoá: GitHub. Mỗi bên chỉ xử lý dữ liệu để cung cấp phần việc của mình."
+      "a": "Máy chủ: Vercel, tại Singapore. Cơ sở dữ liệu: Neon, tại Singapore. Email: Resend. Báo cáo lỗi: Sentry. Bản sao lưu đã mã hoá: GitHub. Mỗi bên chỉ xử lý dữ liệu để cung cấp phần việc của mình."
     },
     "s5": {
       "t": "Lưu trong bao lâu",

@@ -21,7 +21,7 @@
     },
     "s4": {
       "t": "Where it is stored and who processes it",
-      "a": "Server: Fly.io, in Singapore. Database: Neon, in Singapore. Email: Resend. Error reports: Sentry. Encrypted backups: GitHub. Each of them only processes the data to provide its part."
+      "a": "Server: Vercel, in Singapore. Database: Neon, in Singapore. Email: Resend. Error reports: Sentry. Encrypted backups: GitHub. Each of them only processes the data to provide its part."
     },
     "s5": {
       "t": "How long it is kept",

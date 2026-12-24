@@ -17,18 +17,17 @@ type Topic = {
 
 const SETTLE_MS = 150;
 const REFRESH_MS = 30_000;
-const LINGER_MS = 15_000;
 
 /**
  * One database listener for the whole process, however many boards are open. A change recomputes the line once and
- * sends the same picture to every viewer. The listener is released when nobody watches.
+ * sends the same picture to every viewer. The listener is released with the last viewer, because a host may suspend
+ * a process that answers nobody.
  */
 class LineFeed {
   private readonly topics = new Map<string, Topic>();
   private client: Client | null = null;
   private connecting = false;
   private failures = 0;
-  private closing: NodeJS.Timeout | null = null;
   private refresher: NodeJS.Timeout | null = null;
 
   watch(workspaceId: string, lineId: string, viewer: Viewer): () => void {
@@ -43,8 +42,6 @@ class LineFeed {
     };
     this.topics.set(key, topic);
     topic.viewers.add(viewer);
-    if (this.closing) clearTimeout(this.closing);
-    this.closing = null;
     void this.connect();
     this.refresher ??= setInterval(() => this.changedAll(), REFRESH_MS);
     return () => {
@@ -53,7 +50,7 @@ class LineFeed {
         if (topic.timer) clearTimeout(topic.timer);
         this.topics.delete(key);
       }
-      if (!this.topics.size) this.closing ??= setTimeout(() => this.disconnect(), LINGER_MS);
+      this.releaseIfUnwatched();
     };
   }
 
@@ -108,6 +105,7 @@ class LineFeed {
       this.client = client;
       this.failures = 0;
       this.changedAll();
+      this.releaseIfUnwatched();
     } catch (error) {
       log.error("board.listen", error);
       client.end().catch(() => {});
@@ -123,8 +121,7 @@ class LineFeed {
     setTimeout(() => void this.connect(), Math.min(15_000, 500 * 2 ** this.failures));
   }
 
-  private disconnect(): void {
-    this.closing = null;
+  private releaseIfUnwatched(): void {
     if (this.topics.size) return;
     if (this.refresher) clearInterval(this.refresher);
     this.refresher = null;
@@ -139,31 +136,54 @@ shared.linewrightFeed ??= new LineFeed();
 export const lineFeed: LineFeed = shared.linewrightFeed;
 
 const PING_MS = 20_000;
-const MAX_STREAM_MS = 15 * 60_000;
+const OVERLAP_MS = 10_000;
 
-/** Server-sent events for one viewer, until the viewer leaves or "mayWatch", asked again and again, says no. */
+type Viewing = {
+  /** Asked again and again. The first "no" ends the stream. */
+  mayWatch: () => Promise<boolean>;
+  /** When it is over, the viewer opens the next stream before this one ends. Zero sends one picture and ends. */
+  seconds: number;
+  onEnd?: () => void;
+};
+
+/** Server-sent events for one viewer. */
 export async function boardStream(
   workspaceId: string,
   lineId: string,
   signal: AbortSignal,
-  mayWatch: () => Promise<boolean>,
+  { mayWatch, seconds, onEnd }: Viewing,
 ): Promise<Response> {
   const first = await boardSnapshot(workspaceId, lineId);
-  if (!first) return new Response(null, { status: 404 });
+  if (!first) {
+    onEnd?.();
+    return new Response(null, { status: 404 });
+  }
   const encoder = new TextEncoder();
   let stop = () => {};
   const body = new ReadableStream<Uint8Array>({
     start(controller) {
       const send = (text: string) => controller.enqueue(encoder.encode(text));
       const show = (snapshot: BoardSnapshot) => send(`data: ${JSON.stringify(snapshot)}\n\n`);
-      send("retry: 2000\n\n");
+      const timers: NodeJS.Timeout[] = [];
+      let unwatch = () => {};
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        unwatch();
+        for (const timer of timers) clearTimeout(timer);
+        try {
+          controller.close();
+        } catch {}
+        onEnd?.();
+      };
+      stop = finish;
+      if (!seconds) {
+        send(`event: later\ndata: ${JSON.stringify(first)}\n\n`);
+        finish();
+        return;
+      }
       show(first);
-      const unwatch = lineFeed.watch(workspaceId, lineId, show);
-      const ping = setInterval(() => {
-        send("event: ping\ndata: 1\n\n");
-        void checkAccess();
-      }, PING_MS);
-      const end = setTimeout(() => finish(), MAX_STREAM_MS);
       const checkAccess = async () => {
         const allowed = await mayWatch().catch((error) => {
           log.error("board.access", error, { line: lineId });
@@ -171,18 +191,15 @@ export async function boardStream(
         });
         if (!allowed) finish();
       };
-      let done = false;
-      const finish = () => {
-        if (done) return;
-        done = true;
-        unwatch();
-        clearInterval(ping);
-        clearTimeout(end);
-        try {
-          controller.close();
-        } catch {}
-      };
-      stop = finish;
+      unwatch = lineFeed.watch(workspaceId, lineId, show);
+      timers.push(
+        setInterval(() => {
+          send("event: ping\ndata: 1\n\n");
+          void checkAccess();
+        }, PING_MS),
+        setTimeout(() => send("event: renew\ndata: 1\n\n"), seconds * 1000),
+        setTimeout(finish, seconds * 1000 + OVERLAP_MS),
+      );
       void checkAccess();
       signal.addEventListener("abort", finish, { once: true });
     },

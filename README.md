@@ -47,7 +47,7 @@ flowchart LR
   realtime -- "SSE" --> wall
 ```
 
-Both server parts are one Next.js process in one container. The tablet saves each scan in IndexedDB before it sends it.
+Both server parts are one Next.js app. It runs on Vercel, or as one container on a server inside the plant. The tablet saves each scan in IndexedDB before it sends it.
 
 | Folder                                 | What is in it                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------- |

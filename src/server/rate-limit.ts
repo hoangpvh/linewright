@@ -17,11 +17,26 @@ const LIMITS = {
 
 export type LimitName = keyof typeof LIMITS;
 
-/** Fixed window, counted in PostgreSQL so that it survives restarts and holds across instances. */
-export async function withinLimit(name: LimitName, subject: string): Promise<boolean> {
+export function withinLimit(name: LimitName, subject: string): Promise<boolean> {
   const { max, seconds } = LIMITS[name];
+  return count(`${name}:${subject}`, max, seconds);
+}
+
+const DAY = 86_400;
+const VIEWER_SHARE = 0.05;
+
+/** A host with a monthly allowance stops everything when it is used up, so live boards may take only a part of it. */
+export async function mayStreamLive(viewer: string): Promise<boolean> {
+  const { LIVE_STREAMS_PER_MONTH: max } = env();
+  if (!max) return true;
+  const ownShare = await count(`liveDay:${viewer}`, Math.ceil(max * VIEWER_SHARE), DAY);
+  return ownShare && (await count("liveMonth:all", max, 31 * DAY));
+}
+
+/** Fixed window, counted in PostgreSQL so that it survives restarts and holds across instances. */
+async function count(key: string, max: number, seconds: number): Promise<boolean> {
   const result = await db().execute(sql`
-    insert into rate_limit as r (key, window_start, hits) values (${`${name}:${subject}`}, now(), 1)
+    insert into rate_limit as r (key, window_start, hits) values (${key}, now(), 1)
     on conflict (key) do update set
       hits = case when r.window_start < now() - make_interval(secs => ${seconds}) then 1 else r.hits + 1 end,
       window_start = case when r.window_start < now() - make_interval(secs => ${seconds}) then now() else r.window_start end

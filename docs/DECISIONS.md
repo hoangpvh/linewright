@@ -6,19 +6,23 @@ Each entry says what was chosen, why, and what it costs. Limits and prices were 
 
 A workshop system has few users and strict rules. A single deployable unit keeps every rule in one transaction. There is no queue, cache or second service to keep in step.
 
-It ships as a plain Docker image and uses nothing from a specific host. Many factories do not let production data leave the building, and the same image runs on a server inside the plant.
+It also ships as a plain Docker image. Many factories do not let production data leave the building, and the image runs on a server inside the plant. CI builds it on every push.
 
-_Cost:_ one instance means a few seconds of downtime per deploy. Stations queue scans through that.
+_Cost:_ a report that takes long competes with the scans for the same database.
 
-## 2. Hosting: a long-running container, not serverless functions
+## 2. Hosting on Vercel, with limits of its own
 
-Live boards hold a connection open for hours. On Vercel's Hobby plan a function may run 300 seconds and the monthly allowance is 360 GB-hours of memory, which one board left open on a wall uses up in about a week at 2 GB. A long-running process holds hundreds of idle streams for nothing.
+The public address is a portfolio project that has to cost nothing. Vercel's Hobby plan is free for personal, non-commercial use, has a region in Singapore and needs no server to look after. A container that runs all the time would cost $4 to $7 a month at Fly.io, DigitalOcean or Render.
 
-Fly.io was chosen for its Singapore region, health-checked deploys and small always-on machines. Render's free service sleeps after 15 minutes and its documentation says not to use it for production.
+Live boards are the difficult part, because they hold a connection open for hours. Vercel ends a function after 300 seconds, bills its 2 GB of memory for as long as a request is open, and can pause the **whole account** when the monthly 360 GB-hours are used up. Three things answer that:
 
-Fly creates a spare machine by default. The release turns that off: stations already live through a restart, and a second machine would double the price.
+- The server says "renew" after 270 seconds. The browser opens the next stream and closes the old one when the new one has delivered, so nobody sees a gap.
+- A page that nobody can see closes its stream.
+- Streams are counted. One viewer may use 5% of the monthly number per day. Beyond a limit, boards refresh every 30 seconds instead, and say so.
 
-_Cost:_ about $5 a month instead of $0.
+Vercel also suspends a process that answers nobody, so nothing may depend on a timer in the background. The simulated operators of a demo work while a board is open, and the daily clean-up is called by Vercel's scheduler. Both work the same in the Docker image, where the clean-up has a timer.
+
+_Cost:_ about 100 hours of live boards a month. A factory that wants boards on the wall around the clock runs the Docker image, which has no such limit.
 
 ## 3. PostgreSQL on Neon
 
@@ -44,7 +48,7 @@ Prisma was the alternative. It hides row locks and `SKIP LOCKED` behind raw quer
 
 The board only receives. SSE is plain HTTP, reconnects by itself and passes through factory proxies that break WebSockets.
 
-A transaction that changes a line calls `pg_notify`. PostgreSQL delivers it only if the transaction commits, so a board never shows something that was rolled back. The server then recomputes that line once, whatever the number of viewers, and sends the **whole** picture. A viewer that missed ten messages is correct after the next one.
+A transaction that changes a line calls `pg_notify`. PostgreSQL delivers it only if the transaction commits, so a board never shows something that was rolled back. Each server process then recomputes that line once, whatever the number of its viewers, and sends the **whole** picture. A viewer that missed ten messages is correct after the next one.
 
 _Cost:_ each update sends a few kilobytes more than a delta would.
 
@@ -102,7 +106,7 @@ Limits in memory are gone after a restart and multiply with every instance. One 
 
 Only errors are sent: no traces, no visit counts, no recordings. Invitation and password links are secrets, so they are cut out of addresses. A failed query normally carries the values it ran with, such as an email address; those are removed before the error is logged or sent.
 
-Address, environment and release of the error service are read when the server starts, so staging and production run the same code from the same Dockerfile.
+Address, environment and release of the error service are read when the server starts, so staging and production run the same code.
 
 ## 19. A backup is a backup after it was restored
 
@@ -112,4 +116,4 @@ _Cost:_ files of a public repository can be downloaded by anyone who is signed i
 
 ## 20. Two health checks
 
-`/api/health` says that the process works, and the host restarts the machine if it does not. `/api/ready` also asks the database. If the host used the second one, a sleeping database would cause restarts that help nobody.
+`/api/health` says that the process works. Docker uses it to restart a container. `/api/ready` also asks the database and names the running release; the release workflow waits for it. If a container host used the second one, a sleeping database would cause restarts that help nobody.

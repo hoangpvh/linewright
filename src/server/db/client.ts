@@ -1,4 +1,5 @@
 import "server-only";
+import { attachDatabasePool } from "@vercel/functions";
 import { sql } from "drizzle-orm";
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
@@ -16,10 +17,13 @@ export function pool(): Pool {
     shared.linewrightPool = new Pool({
       connectionString: env().DATABASE_URL,
       max: 10,
-      idleTimeoutMillis: 30_000,
+      idleTimeoutMillis: 3_000,
       connectionTimeoutMillis: 10_000,
+      // A process suspended in the middle of a transaction would keep its locks.
+      idle_in_transaction_session_timeout: 60_000,
     });
     shared.linewrightPool.on("error", () => {});
+    attachDatabasePool(shared.linewrightPool);
   }
   return shared.linewrightPool;
 }

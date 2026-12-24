@@ -2,18 +2,18 @@
 
 ## Environments
 
-|               | Local              | Staging                                             | Production                                       |
-| ------------- | ------------------ | --------------------------------------------------- | ------------------------------------------------ |
-| App           | `pnpm dev`         | Fly.io app from `fly.staging.toml`, stops when idle | Fly.io app from `fly.production.toml`, always on |
-| Database      | Docker, port 5643  | Its own Neon project                                | Its own Neon project                             |
-| Mail          | Mailpit, port 5645 | SMTP provider                                       | SMTP provider                                    |
-| Error reports | Off                | `environment: staging`                              | `environment: production`                        |
+|               | Local              | Staging                             | Production                  |
+| ------------- | ------------------ | ----------------------------------- | --------------------------- |
+| App           | `pnpm dev`         | Vercel project `linewright-staging` | Vercel project `linewright` |
+| Database      | Docker, port 5643  | Its own Neon project                | Its own Neon project        |
+| Mail          | Mailpit, port 5645 | SMTP provider                       | SMTP provider               |
+| Error reports | Off                | `environment: staging`              | `environment: production`   |
 
-Both hosted environments run the same revision, built from the same Dockerfile. Everything that differs is read when the server starts.
+Both hosted environments run the same revision. Everything that differs is read when the server starts. The Docker image is the way to run Linewright on a server of one's own; CI builds it on every push.
 
 ## Settings
 
-Secrets of the app, set with `fly secrets set`:
+Set in each Vercel project, for its environment "Production":
 
 | Name            | Value                                                                                           |
 | --------------- | ----------------------------------------------------------------------------------------------- |
@@ -24,8 +24,11 @@ Secrets of the app, set with `fly secrets set`:
 | `MAIL_FROM`     | A sender on a verified domain                                                                   |
 | `CONTACT_EMAIL` | Shown in the privacy policy and terms                                                           |
 | `SENTRY_DSN`    | Optional. Empty turns error reports off                                                         |
+| `CRON_SECRET`   | `openssl rand -hex 24`. Vercel sends it with the daily call of `/api/housekeeping`              |
 
-Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `FLY_API_TOKEN`; variable `APP_URL`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`on` starts deploys and backups) and `BACKUP_PUBLIC_KEY`.
+Settings without a secret, such as the length and the monthly number of live streams, are in [`release.yml`](../.github/workflows/release.yml).
+
+Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`on` starts deploys and backups) and `BACKUP_PUBLIC_KEY`.
 
 The app never receives the owner's database address. Only migrations and backups use it.
 
@@ -36,22 +39,17 @@ Every step with a password, key or payment card is done by the owner. Values go 
 1. **Databases.** In Neon, create two projects in Singapore with PostgreSQL 18, one for staging and one for production. Copy the **direct** address of each (without `-pooler`).
 2. **Mail.** In Resend, add a sending subdomain and set the DNS records it shows. They belong to that subdomain only, so the main domain is not affected. Create one key per environment.
 3. **Error reports.** In Sentry, create one Next.js project and copy its DSN.
-4. **Apps.** The names must match `fly.staging.toml` and `fly.production.toml`:
+4. **Apps.** Create one Vercel project per environment, with Node.js 24 and the function region Singapore:
 
    ```bash
-   fly apps create linewright-staging
-   fly apps create linewright
+   vercel project add linewright-staging
+   vercel project add linewright
    ```
 
-5. **Settings of the app.** One file per environment outside the repository, with the lines from the table above, then:
-
-   ```bash
-   fly secrets import --stage --app linewright < production.env
-   ```
-
-6. **Address.** `fly certs add <address> --app linewright` prints the DNS record that the subdomain needs.
+5. **Settings of the app.** Enter the lines from the table above in each project under Settings, Environment Variables, marked as sensitive.
+6. **Address.** Add the subdomain to the project `linewright` under Settings, Domains. It shows the DNS record that the subdomain needs, if any.
 7. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key for `BACKUP_PUBLIC_KEY`.
-8. **GitHub.** Create the environments `staging`, `production` (with the owner as required reviewer) and `backup`, and fill in the secrets and variables listed above. `fly tokens create deploy --app <app>` makes a token that can reach only that app.
+8. **GitHub.** Create the environments `staging`, `production` (with the owner as required reviewer) and `backup`, and fill in the secrets and variables listed above. `vercel tokens create <name> --project <project>` makes a token that can reach only that project.
 9. Set the repository variable `DEPLOY` to `on` and push to `main`.
 
 ## Deploying
@@ -60,12 +58,20 @@ A push to `main` runs CI. If it passes, the release goes to staging: migrate, de
 
 Migrations run before the new version starts, so they must work with the version that is still running: add first, remove in a later release.
 
-**Going back:** `fly releases --image` lists earlier images, `fly deploy --image <image> --config fly.production.toml` starts one. The database is not rolled back, which is the other reason for the rule above.
+**Going back:** `vercel rollback <deployment>` puts an earlier deployment back at the address at once; `vercel ls linewright` lists them. After a rollback, `vercel promote` is needed before new releases go live again. The database is not rolled back, which is the other reason for the rule above.
+
+Deploy only through the workflow. The Vercel command on a computer uploads the whole folder, including files that Git ignores locally.
 
 ## Health
 
-- `/api/health` answers while the process works. The host restarts the machine if it does not. It does not ask the database, because restarting the app does not repair a database.
+- `/api/health` answers while the process works. Docker restarts the container if it does not. It does not ask the database, because restarting the app does not repair a database.
 - `/api/ready` also asks the database and names the running revision.
+
+## The monthly allowance
+
+Vercel's Hobby plan has one allowance for **all** projects of the account and can pause all of them when it is used up. The dashboard shows it under Usage. Live boards are the only part of Linewright that can use much of it, so their number is limited in `release.yml`. To stop one project without touching the others, use Settings, General, Pause Project.
+
+Vercel keeps log lines for one hour on this plan. Errors are kept in Sentry.
 
 ## Backups
 

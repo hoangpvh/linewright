@@ -21,6 +21,7 @@ import { cx } from "@/ui/cx";
 import { Code } from "@/ui/layout";
 import { Narrow } from "@/ui/narrow";
 import { Mark, type Tone } from "@/ui/status";
+import type { Feed } from "./follow";
 import { useBoard } from "./use-board";
 
 const LIT: Record<Tone, string> = {
@@ -47,7 +48,7 @@ export function LiveBoard({
   officeHref?: string;
 }) {
   const t = useTranslations("board");
-  const { board, now, live, gone } = useBoard(initial, source);
+  const { board, now, feed, gone } = useBoard(initial, source);
   useWakeLock();
   if (gone) {
     return (
@@ -60,7 +61,7 @@ export function LiveBoard({
   }
   return (
     <div className="wall-screen flex min-h-dvh flex-col bg-steel text-on-steel lg:h-dvh">
-      <Header board={board} now={now} live={live} officeHref={officeHref} />
+      <Header board={board} now={now} feed={feed} officeHref={officeHref} />
       <main className="grid min-h-0 flex-1 gap-px bg-steel-3 lg:grid-rows-[minmax(0,1.15fr)_auto_minmax(0,1fr)]">
         <div className="grid gap-px lg:grid-cols-[1.55fr_1fr]">
           <Output board={board} now={now} />
@@ -80,16 +81,17 @@ export function LiveBoard({
 function Header({
   board,
   now,
-  live,
+  feed,
   officeHref,
 }: {
   board: BoardSnapshot;
   now: number;
-  live: boolean;
+  feed: Feed;
   officeHref?: string;
 }) {
   const t = useTranslations("board");
   const clock = useClock(board.workspace.timezone);
+  const lost = feed === "lost";
   const { shift } = board;
   const resting = shift && onBreak(shiftWindow(shift), new Date(now));
   const over = shift && now >= shift.end;
@@ -111,11 +113,11 @@ function Header({
         role="status"
         className={cx(
           "ml-auto flex items-center gap-2.5 text-xl font-semibold",
-          !live && "bg-info px-3 py-1 text-white",
+          lost && "bg-info px-3 py-1 text-white",
         )}
       >
-        <Mark tone={live ? "pass" : "info"} size={18} className={live ? "text-pass-lit" : ""} />
-        {live ? t("live") : t("reconnecting", { time: clock(board.at) })}
+        <Mark tone={lost ? "info" : "pass"} size={18} className={lost ? "" : "text-pass-lit"} />
+        {lost ? t("reconnecting", { time: clock(board.at) }) : t(feed)}
       </p>
       <Controls officeHref={officeHref} />
       <p className="font-head text-5xl font-bold tabular-nums">{clock(now)}</p>

@@ -1,9 +1,11 @@
 import type { Instrumentation } from "next";
 
+const FLUSH_MS = 2000;
+
 export async function register() {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
   const { env } = await import("@/server/env");
-  const { SENTRY_DSN, APP_ENV, APP_RELEASE } = env();
+  const { SENTRY_DSN, APP_ENV, APP_RELEASE, CRON_SECRET } = env();
   if (SENTRY_DSN) {
     const sentry = await import("@sentry/nextjs");
     const { quietOptions, withoutVisitCounts } = await import("@/monitoring/options");
@@ -18,12 +20,16 @@ export async function register() {
         sentry.httpIntegration({ sessions: false, disableIncomingRequestSpans: true }),
       ],
     });
-    reportErrorsTo((error, event, fields) =>
-      sentry.captureException(error, { tags: { event }, extra: fields }),
-    );
+    const { waitUntil } = await import("@vercel/functions");
+    reportErrorsTo((error, event, fields) => {
+      sentry.captureException(error, { tags: { event }, extra: fields });
+      waitUntil(sentry.flush(FLUSH_MS));
+    });
   }
-  const { startHousekeeping } = await import("@/server/services/housekeeping");
-  startHousekeeping();
+  if (!CRON_SECRET) {
+    const { startHousekeeping } = await import("@/server/services/housekeeping");
+    startHousekeeping();
+  }
 }
 
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context) => {

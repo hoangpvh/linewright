@@ -1,6 +1,7 @@
 {
   "title": "Bảng trực tiếp, {line}",
   "live": "Trực tiếp",
+  "periodic": "Mỗi 30 giây",
   "reconnecting": "Mất kết nối. Số liệu lúc {time}",
   "shift": "{name}, {from} đến {to}",
   "shift_over": "{name} đã kết thúc",

@@ -56,7 +56,7 @@ The name is defined once, in `src/config/product.ts`.
  scan -> IndexedDB queue             server-rendered pages   board
         |  POST /t/:id/api/scans           |                   |  SSE
         v                                  v                   v
- +--------------------- one Next.js server (Node, Docker) -----------------+
+ +----------------- one Next.js app (Vercel or Docker) --------------------+
  |  domain/    pure rules: BOM maths, scan decisions, shifts, yield        |
  |  server/    transactions, row locks, permissions, audit                 |
  |  realtime   one LISTEN connection -> recompute line -> all viewers      |
@@ -119,23 +119,23 @@ Counts are never stored. They are derived from `unit` and `unit_event`, so there
 | Vietnamese keyboard (Telex) garbles USB scanner input: `W` becomes `Ư` | The terminal reads physical key codes, not typed characters                                                                                            |
 | Camera scanning differs between browsers                               | One WebAssembly decoder, served from our own origin, everywhere                                                                                        |
 | A free database plan sleeps when idle                                  | First request after a quiet period takes about a second longer. The database listener is released when nobody watches a board                          |
-| One app instance                                                       | A deploy or crash means seconds of downtime. Stations queue through it, which is the same path as a network loss                                       |
+| A free host with a monthly allowance                                   | Live streams are counted and limited, hidden pages close theirs. Beyond the limit boards refresh every 30 seconds                                      |
 | Demo workspaces fill the database                                      | Each is deleted after 24 hours and creation is rate limited                                                                                            |
 
 ## Running costs
 
 Checked on 24 December 2026 in the official price lists. USD, before tax.
 
-| Part                   | Plan                                                                                           | Monthly                                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| App server             | Fly.io, one always-on 512 MB machine in Singapore, plus a staging machine that stops when idle | About $5. The Free plan covers the first $5 of usage and needs a card; above that the whole month is billed |
-| Database               | Neon Free, separate projects for staging and production                                        | $0 up to 1 GB and 100 compute hours per project                                                             |
-| Email                  | Resend Free, 100 a day                                                                         | $0                                                                                                          |
-| Error tracking         | Sentry Developer, 5,000 errors                                                                 | $0                                                                                                          |
-| CI and nightly backups | GitHub Actions                                                                                 | $0 for a public repository                                                                                  |
-| Domain                 | A subdomain of a domain the owner already has                                                  | $0                                                                                                          |
+| Part                   | Plan                                                         | Monthly                                                                                                              |
+| ---------------------- | ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| App server             | Vercel Hobby, one project for staging and one for production | $0 for personal, non-commercial use, with 360 GB-hours of memory and 4 hours of processor time for the whole account |
+| Database               | Neon Free, separate projects for staging and production      | $0 up to 1 GB and 100 compute hours per project                                                                      |
+| Email                  | Resend Free, 100 a day                                       | $0                                                                                                                   |
+| Error tracking         | Sentry Developer, 5,000 errors                               | $0                                                                                                                   |
+| CI and nightly backups | GitHub Actions                                               | $0 for a public repository                                                                                           |
+| Domain                 | A subdomain of a domain the owner already has                | $0                                                                                                                   |
 
-**Total: $0 to $6.**
+**Total: $0.**
 
 ## What "production" means
 
@@ -164,7 +164,7 @@ Status: `[x]` verified, `[ ]` open. How each item was checked is in [VERIFICATIO
 - [ ] Nightly encrypted backup, and a restore that was actually run
 - [x] Rate limits on sign-in, sign-up, demo creation, pairing and scanning
 - [x] Audit log covers every administrative change
-- [ ] Health check used by the host
+- [ ] Health check used by the release workflow
 - [x] CI runs type check, lint, unit, integration and end-to-end tests
 
 ### Trust

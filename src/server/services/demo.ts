@@ -1,5 +1,6 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
+import { setTimeout as sleep } from "node:timers/promises";
 import { eq, inArray, sql } from "drizzle-orm";
 import { type SimulatedStep, simulateLine, withUnitInRepair } from "@/domain/line-simulation";
 import { expectedOutput } from "@/domain/shift";
@@ -356,19 +357,36 @@ type Candidate = {
   first: boolean;
 };
 
+type Step = {
+  scanned: string | null;
+  /** Milliseconds until the next scan should follow. */
+  wait: number;
+  /** A visitor at a station has too few units in front of them. */
+  visitorWaits: boolean;
+};
+
 /**
  * One scan by one simulated operator, through the same service that real tablets use. Stations that the visitor
- * opened on a device of their own are left to them. Returns how soon the next scan should follow.
+ * opened on a device of their own are left to them. With "onlyIfDue" nothing happens before the last pause is over,
+ * so that several viewers on several servers do not speed the line up.
  */
 export async function simulateScan(
   workspaceId: string,
   lineId: string,
   random: () => number = Math.random,
-): Promise<{ scanned: string | null; pace: Pace }> {
-  const { candidates, visitors, operators, defects, inRepair, onLine, gap } = await inWorkspace(
+  onlyIfDue = false,
+): Promise<Step> {
+  const { candidates, visitors, operators, defects, inRepair, onLine, gap, quiet } = await inWorkspace(
     workspaceId,
     async (tx) => {
       await touchSimulatedTablets(tx, lineId);
+      const [last] = await rows<{ quiet: number | null }>(
+        tx,
+        sql`
+      select (extract(epoch from now() - max(e.received_at)) * 1000)::int as quiet
+      from terminal t join scan_event e on e.terminal_id = t.id and e.seq = t.last_seq
+      where t.line_id = ${lineId} and t.paired_by is null and t.revoked_at is null`,
+      );
       const candidates = await rows<Candidate>(
         tx,
         sql`
@@ -412,13 +430,16 @@ export async function simulateScan(
           )
         : [];
       const gap = window && place ? (output?.n ?? 0) - expectedOutput(window, place.target, now) : -1;
-      return { candidates, visitors, operators, defects, ...counts!, gap };
+      return { candidates, visitors, operators, defects, ...counts!, gap, quiet: last!.quiet };
     },
   );
   const { open, hurry } = leaveWorkForVisitors(candidates, visitors);
   const startable = open.filter((c) => !c.first || onLine < MAX_ON_LINE);
-  const pace = hurry || gap < -CATCH_UP_BELOW ? "hurry" : gap >= 0 ? "slow" : "normal";
-  if (!startable.length || !operators.length) return { scanned: null, pace };
+  const pace = PAUSE_MS[hurry || gap < -CATCH_UP_BELOW ? "hurry" : gap >= 0 ? "slow" : "normal"];
+  const wait = pace * (0.7 + random() * 0.6);
+  if (onlyIfDue && quiet !== null && quiet < pace * 0.7)
+    return { scanned: null, wait: wait - quiet, visitorWaits: hurry };
+  if (!startable.length || !operators.length) return { scanned: null, wait, visitorWaits: false };
   const chosen = pick(startable, random);
   const fails =
     chosen.kind === "inspect" && inRepair < MAX_IN_REPAIR && defects.length > 0 && random() < 0.04;
@@ -434,10 +455,9 @@ export async function simulateScan(
       unattended: false,
     },
   ]);
-  return { scanned: chosen.serial, pace };
+  return { scanned: chosen.serial, wait, visitorWaits: hurry };
 }
 
-type Pace = "hurry" | "normal" | "slow";
 type VisitorStep = { seq: number; waiting: number };
 
 /** A visitor at a station must not run out of units: those before them hurry, those beside them leave some. */
@@ -452,14 +472,13 @@ function leaveWorkForVisitors(candidates: Candidate[], visitors: VisitorStep[]) 
 }
 
 const STALE_HOURS = 2;
-const KEEP_RUNNING_MS = 45_000;
-const PAUSE_MS: Record<Pace, number> = { hurry: 1200, normal: 3500, slow: 14_000 };
-const running = new Map<string, number>();
+const FEED_VISITOR_MS = 15_000;
+const AFTER_FAILURE_MS = 15_000;
+const PAUSE_MS = { hurry: 1200, normal: 3500, slow: 14_000 };
 
 /** For the first look at a demo line that was resting: its simulated tablets are back before the page is drawn. */
-export async function wakeDemo(workspaceId: string, lineId: string): Promise<void> {
-  await inWorkspace(workspaceId, (tx) => touchSimulatedTablets(tx, lineId));
-  keepDemoRunning(workspaceId, lineId);
+export function wakeDemo(workspaceId: string, lineId: string): Promise<unknown> {
+  return inWorkspace(workspaceId, (tx) => touchSimulatedTablets(tx, lineId));
 }
 
 function touchSimulatedTablets(tx: Tx, lineId: string) {
@@ -478,24 +497,31 @@ export function demoIsStale(workspaceId: string): Promise<boolean> {
   });
 }
 
-/** Called while somebody looks at a demo line. The simulated operators stop shortly after the last call. */
-export function keepDemoRunning(workspaceId: string, lineId: string): void {
-  const key = `${workspaceId}/${lineId}`;
-  const alreadyRunning = running.has(key);
-  running.set(key, Date.now() + KEEP_RUNNING_MS);
-  if (alreadyRunning) return;
-  const step = async () => {
-    if (Date.now() > running.get(key)!) {
-      running.delete(key);
-      return;
-    }
-    try {
-      const { pace } = await simulateScan(workspaceId, lineId);
-      setTimeout(step, PAUSE_MS[pace] * (0.7 + Math.random() * 0.6)).unref();
-    } catch (error) {
-      log.error("demo.simulate", error, { line: lineId });
-      running.delete(key);
-    }
-  };
-  void step();
+async function nextStep(workspaceId: string, lineId: string): Promise<Omit<Step, "scanned">> {
+  try {
+    return await simulateScan(workspaceId, lineId, Math.random, true);
+  } catch (error) {
+    log.error("demo.simulate", error, { line: lineId });
+    return { wait: AFTER_FAILURE_MS, visitorWaits: false };
+  }
+}
+
+const pause = (ms: number, signal?: AbortSignal) => sleep(ms, undefined, { signal }).catch(() => {});
+
+/** The simulated operators work until the signal, so for as long as somebody watches the line. */
+export async function runDemo(workspaceId: string, lineId: string, signal: AbortSignal): Promise<void> {
+  while (!signal.aborted) {
+    const { wait } = await nextStep(workspaceId, lineId);
+    await pause(wait, signal);
+  }
+}
+
+/** For a look that is over at once: one scan if it is due, more only while a visitor waits for units. */
+export async function advanceDemo(workspaceId: string, lineId: string): Promise<void> {
+  const end = Date.now() + FEED_VISITOR_MS;
+  let step = await nextStep(workspaceId, lineId);
+  while (step.visitorWaits && Date.now() < end) {
+    await pause(step.wait);
+    step = await nextStep(workspaceId, lineId);
+  }
 }

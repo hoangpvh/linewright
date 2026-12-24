@@ -12,6 +12,12 @@ const schema = z.object({
   CONTACT_EMAIL: z.email(),
   SENTRY_DSN: z.string().default(""),
   APP_RELEASE: z.string().default("local"),
+  /** How long one live connection lasts. Must be shorter than the time limit of the host. */
+  STREAM_SECONDS: z.coerce.number().int().min(20).default(900),
+  /** Zero: no limit. Beyond it, boards refresh every half minute until the month is over. */
+  LIVE_STREAMS_PER_MONTH: z.coerce.number().int().min(0).default(0),
+  /** Set where the host calls /api/housekeeping. Otherwise the server cleans up on a timer of its own. */
+  CRON_SECRET: z.string().default(""),
 });
 
 let parsed: z.infer<typeof schema> | null = null;

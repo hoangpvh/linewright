@@ -20,19 +20,35 @@ jobs:
     environment:
       name: ${{ inputs.environment }}
       url: ${{ vars.APP_URL }}
+    env:
+      VERCEL: vercel@69.10.0
+      VERCEL_ORG_ID: ${{ vars.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ vars.VERCEL_PROJECT_ID }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.revision }}
       - uses: ./.github/actions/setup
-      - uses: superfly/flyctl-actions/setup-flyctl@fc53c09e1bc3be6f54706524e3b82c4f462f77be # 1.5
-        with:
-          version: 0.5.41
+      - name: Build
+        run: |
+          pnpm dlx "$VERCEL" pull --yes --environment=production
+          pnpm dlx "$VERCEL" build --prod
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - run: pnpm db:migrate
         env:
           DATABASE_OWNER_URL: ${{ secrets.DATABASE_OWNER_URL }}
           DATABASE_APP_PASSWORD: ${{ secrets.DATABASE_APP_PASSWORD }}
-      - run: flyctl deploy --remote-only --ha=false --config fly.${{ inputs.environment }}.toml --build-arg APP_RELEASE=${{ inputs.revision }}
+      # 1,400 streams of 280 seconds are 109 hours. At 2 GB that is at most 218 of the 360 GB-hours that the whole
+      # Vercel account gets in a month.
+      - name: Deploy
+        run: >-
+          pnpm dlx "$VERCEL" deploy --prebuilt --prod
+          --env APP_ENV=${{ inputs.environment }}
+          --env APP_RELEASE=${{ inputs.revision }}
+          --env CLIENT_IP_HEADER=x-vercel-forwarded-for
+          --env STREAM_SECONDS=270
+          --env LIVE_STREAMS_PER_MONTH=${{ inputs.environment == 'production' && 1200 || 200 }}
         env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
       - run: node scripts/smoke.ts ${{ vars.APP_URL }} ${{ inputs.revision }}

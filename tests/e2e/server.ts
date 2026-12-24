@@ -21,6 +21,7 @@ await owner.end();
 const env = {
   ...process.env,
   APP_ENV: "test",
+  STREAM_SECONDS: "20",
   DATABASE_URL: onTestDatabase(process.env.DATABASE_URL),
   DATABASE_OWNER_URL: onTestDatabase(process.env.DATABASE_OWNER_URL),
 };

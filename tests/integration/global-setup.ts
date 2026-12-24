@@ -29,6 +29,8 @@ export default async function setup() {
     SMTP_URL: "smtp://127.0.0.1:1",
     MAIL_FROM: "test@example.com",
     CONTACT_EMAIL: "test@example.com",
+    LIVE_STREAMS_PER_MONTH: "40",
+    CRON_SECRET: "housekeeping-tests-only",
   });
   execFileSync("node", ["scripts/migrate.ts"], {
     env: { ...process.env, DATABASE_OWNER_URL: process.env.TEST_OWNER_URL, DATABASE_APP_PASSWORD: "app" },
