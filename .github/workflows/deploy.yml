@@ -11,7 +11,9 @@ concurrency:
 
 jobs:
   staging:
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && vars.DEPLOY == 'on'
+    if: >-
+      github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
+      && (vars.DEPLOY == 'staging' || vars.DEPLOY == 'on')
     uses: ./.github/workflows/release.yml
     with:
       environment: staging
@@ -20,6 +22,7 @@ jobs:
 
   production:
     needs: staging
+    if: vars.DEPLOY == 'on'
     uses: ./.github/workflows/release.yml
     with:
       environment: production

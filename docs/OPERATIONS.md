@@ -28,7 +28,7 @@ Set in each Vercel project, for its environment "Production", by `scripts/connec
 
 Settings without a secret, such as the length and the monthly number of live streams and the daily number of mails, are in [`release.yml`](../.github/workflows/release.yml).
 
-Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`on` starts deploys and backups) and `BACKUP_PUBLIC_KEY`.
+Settings of the GitHub environments `staging` and `production`: secrets `DATABASE_OWNER_URL`, `DATABASE_APP_PASSWORD`, `VERCEL_TOKEN`; variables `APP_URL`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. The environment `backup` has the secret `DATABASE_OWNER_URL` of production. Repository variables: `DEPLOY` (`staging` deploys only staging, `on` deploys both and starts the backups) and `BACKUP_PUBLIC_KEY`.
 
 The app never receives the owner's database address. Only migrations and backups use it.
 
@@ -46,7 +46,7 @@ Every step with a password, key or payment card is done by the owner. Values go 
    vercel project create linewright
    ```
 
-5. **Tokens.** Create one Vercel token per environment, limited to its project: `vercel tokens create <name> --project <project>`. It cannot reach the other projects of the account.
+5. **Tokens.** Create one token per environment on the [token page of Vercel](https://vercel.com/account/settings/tokens). Under Scope, pick the team and then the project, not "All Projects", so that the token cannot reach the other projects of the account. `vercel tokens create` refuses a session that was started with `vercel login`. Note the day the token expires: releases fail from then on.
 6. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key.
 7. **Connect.** This asks for the addresses and keys from the steps above, makes the other secrets itself, and stores everything at Vercel and GitHub. What is secret is not shown while it is typed:
 
@@ -58,7 +58,7 @@ Every step with a password, key or payment card is done by the owner. Values go 
    It also creates the GitHub environments. They accept only the branch `main`, and `production` waits for the owner's approval.
 
 8. **Address.** Add the subdomain to the project `linewright` under Settings, Domains. It shows the DNS record that the subdomain needs, if any.
-9. Set the repository variable `DEPLOY` to `on` and push to `main`.
+9. **Release.** Set the repository variable `DEPLOY` to `staging` and push to `main`. When staging was tested, connect production and set it to `on`.
 
 ## Deploying
 
