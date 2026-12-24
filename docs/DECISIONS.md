@@ -16,6 +16,8 @@ Live boards hold a connection open for hours. On Vercel's Hobby plan a function 
 
 Fly.io was chosen for its Singapore region, health-checked deploys and small always-on machines. Render's free service sleeps after 15 minutes and its documentation says not to use it for production.
 
+Fly creates a spare machine by default. The release turns that off: stations already live through a restart, and a second machine would double the price.
+
 _Cost:_ about $5 a month instead of $0.
 
 ## 3. PostgreSQL on Neon

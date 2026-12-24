@@ -29,6 +29,31 @@ Settings of the GitHub environments `staging` and `production`: secrets `DATABAS
 
 The app never receives the owner's database address. Only migrations and backups use it.
 
+## First-time setup
+
+Every step with a password, key or payment card is done by the owner. Values go from the owner's computer straight to the service, never into the repository.
+
+1. **Databases.** In Neon, create two projects in Singapore with PostgreSQL 18, one for staging and one for production. Copy the **direct** address of each (without `-pooler`).
+2. **Mail.** In Resend, add a sending subdomain and set the DNS records it shows. They belong to that subdomain only, so the main domain is not affected. Create one key per environment.
+3. **Error reports.** In Sentry, create one Next.js project and copy its DSN.
+4. **Apps.** The names must match `fly.staging.toml` and `fly.production.toml`:
+
+   ```bash
+   fly apps create linewright-staging
+   fly apps create linewright
+   ```
+
+5. **Settings of the app.** One file per environment outside the repository, with the lines from the table above, then:
+
+   ```bash
+   fly secrets import --stage --app linewright < production.env
+   ```
+
+6. **Address.** `fly certs add <address> --app linewright` prints the DNS record that the subdomain needs.
+7. **Backup key.** `age-keygen -o linewright-backup.key` prints the public key for `BACKUP_PUBLIC_KEY`.
+8. **GitHub.** Create the environments `staging`, `production` (with the owner as required reviewer) and `backup`, and fill in the secrets and variables listed above. `fly tokens create deploy --app <app>` makes a token that can reach only that app.
+9. Set the repository variable `DEPLOY` to `on` and push to `main`.
+
 ## Deploying
 
 A push to `main` runs CI. If it passes, the release goes to staging: migrate, deploy, then `scripts/smoke.ts` waits for the new revision and checks it from outside. Production follows with the same steps after the owner approves it in GitHub.

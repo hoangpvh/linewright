@@ -34,12 +34,13 @@ What was checked, how, and what is still open. "Test" means an automated test in
 | --- | --- | --- |
 | Separate staging and production | **Open** | Configured, not created |
 | Errors are reported with release and environment | Verified against a local stand-in; **open** with the real service | A server error and a browser error were provoked. Both reports carried release and environment. An invitation token, a reset token and a query string did not appear in them |
-| Backup and restore | Verified locally; **open** as a nightly job | A dump of the development database was restored into an empty one: 34 tables, every row equal. A database with tables was refused. Encryption with age was not run yet |
+| Backup and restore | Verified locally; **open** as a nightly job | A dump of the development database (34 tables, 48,587 rows) was restored into an empty one and every row was equal. A manifest that did not match was reported, and a database with tables was refused. A backup encrypted with age was decrypted to identical files, and another key could not open it |
 | Rate limits | Verified | `scripts/smoke.ts` guesses passwords until it is stopped. Limits also on sign-up, reset, demo, pairing, invitations, scans, live boards and exports |
 | Audit log | Verified | Every function that changes data was compared with the log entries it writes. Scans have their own history. Deleting a workshop deletes its log too |
 | Health checks | Verified | With an unreachable database `/api/health` answers 200 and `/api/ready` 503 |
-| Container | Verified | Built and run locally: 86 to 116 MB of the 512 MB it will get |
-| CI | **Open** | Written; needs the GitHub repository to run |
+| Container | Verified | Built and run locally as an ordinary user, `scripts/smoke.ts` passed. 86 to 116 MB of the 512 MB it will get |
+| Database without a superuser, as at the host | Verified | All migrations and all integration tests ran on a PostgreSQL whose owner has the rights that Neon gives |
+| CI | **Open** | Written and checked with actionlint; needs the GitHub repository to run |
 
 ## Trust
 
