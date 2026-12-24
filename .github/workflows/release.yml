@@ -30,7 +30,7 @@ jobs:
           ref: ${{ inputs.revision }}
       - uses: ./.github/actions/setup
       - name: Check the shared login
-        run: '[[ -z "$BASIC_AUTH" || "$BASIC_AUTH" =~ ^[^:]+:.{12,}$ ]]'
+        run: '[[ -z "$BASIC_AUTH" || "$BASIC_AUTH" =~ ^[^:]+:.{8,}$ ]]'
         env:
           BASIC_AUTH: ${{ secrets.BASIC_AUTH }}
       - name: Build

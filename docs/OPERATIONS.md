@@ -34,7 +34,7 @@ The app never receives the owner's database address. Only migrations and backups
 
 ### Locking a site
 
-With the secret `BASIC_AUTH` the whole site asks for one shared name and password. The value is `name:password`, with at least 12 characters in the password. The command asks for it without showing it:
+With the secret `BASIC_AUTH` the whole site asks for one shared name and password. The value is `name:password`, with at least 8 characters in the password. The command asks for it without showing it:
 
 ```bash
 gh secret set BASIC_AUTH --env production

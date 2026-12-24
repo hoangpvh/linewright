@@ -14,7 +14,7 @@ const schema = z.object({
   /** Empty: the site is open. Read in the proxy. */
   BASIC_AUTH: z
     .string()
-    .regex(/^([^:]+:.{12,})?$/, "Write it as name:password, with at least 12 characters in the password")
+    .regex(/^([^:]+:.{8,})?$/, "Write it as name:password, with at least 8 characters in the password")
     .default(""),
   APP_RELEASE: z.string().default("local"),
   /** How long one live connection lasts. Must be shorter than the time limit of the host. */
