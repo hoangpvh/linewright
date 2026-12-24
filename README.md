@@ -1,5 +1,7 @@
 # Linewright
 
+[![CI](https://github.com/hoangpvh/linewright/actions/workflows/ci.yml/badge.svg)](https://github.com/hoangpvh/linewright/actions/workflows/ci.yml)
+
 A small manufacturing execution system (MES) for a workshop that assembles electronics. Planners release work orders, operators scan units through the line on a tablet, and everybody sees on a wall screen whether the line is on pace. When a material lot turns out bad, one search lists every unit that contains it.
 
 It is a personal project. All factory data in it is made up.
@@ -32,24 +34,20 @@ A chaos test runs several stations against a real PostgreSQL while it loses requ
 
 ```mermaid
 flowchart LR
-  subgraph floor[Shop floor]
-    station["Station tablet<br/>scan → IndexedDB queue"]
-    wall["Wall screen<br/>live board"]
-  end
+  station["Station tablet"]
   office["Office browser"]
-  subgraph app["One Next.js server in a container"]
-    domain["domain/<br/>pure rules"]
-    services["server/<br/>transactions, permissions, audit"]
-    realtime["realtime<br/>one LISTEN connection"]
-  end
-  db[("PostgreSQL 18<br/>row-level security<br/>append-only history")]
+  services["Server<br/>rules, row locks,<br/>permissions"]
+  db[("PostgreSQL 18")]
+  realtime["Server<br/>live updates"]
+  wall["Wall screen"]
   station -- "scans, in order" --> services
   office --> services
-  services --> domain
   services --> db
-  db -- "NOTIFY on commit" --> realtime
-  realtime -- "server-sent events" --> wall
+  db -- "NOTIFY<br/>on commit" --> realtime
+  realtime -- "SSE" --> wall
 ```
+
+Both server parts are one Next.js process in one container. The tablet saves each scan in IndexedDB before it sends it.
 
 | Folder                                 | What is in it                                                                     |
 | -------------------------------------- | --------------------------------------------------------------------------------- |
