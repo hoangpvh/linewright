@@ -3,7 +3,7 @@ import { and, count, eq, isNull, ne, sql } from "drizzle-orm";
 import type { Shift } from "@/domain/shift";
 import { type Actor, record } from "../audit";
 import { db, inWorkspace, rows, type Tx } from "../db/client";
-import { line, pairingCode, shift, station, terminal } from "../db/schema";
+import { line, pairingCode, shift, station, terminal, workspace } from "../db/schema";
 import { Refusal } from "../errors";
 import { hashToken, matchesHash, randomToken, typedCode } from "../secrets";
 
@@ -264,6 +264,7 @@ export type Device = {
   kind: "station" | "board";
   lineId: string;
   stationId: string | null;
+  isDemo: boolean;
 };
 
 /** The token names its workshop, so the lookup itself already runs behind row-level security. */
@@ -276,10 +277,18 @@ export async function authenticateDevice(
     return null;
   const [found] = await inWorkspace(workspaceId, (tx) =>
     tx
-      .select()
+      .select({ device: terminal, isDemo: workspace.isDemo })
       .from(terminal)
+      .innerJoin(workspace, eq(workspace.id, terminal.workspaceId))
       .where(and(eq(terminal.id, terminalId), isNull(terminal.revokedAt))),
   );
-  if (!found || !matchesHash(secret, found.tokenHash)) return null;
-  return { workspaceId, terminalId, kind: found.kind, lineId: found.lineId, stationId: found.stationId };
+  if (!found || !matchesHash(secret, found.device.tokenHash)) return null;
+  const { kind, lineId, stationId } = found.device;
+  return { workspaceId, terminalId, kind, lineId, stationId, isDemo: found.isDemo };
+}
+
+export async function markSeen({ workspaceId, terminalId }: Device): Promise<void> {
+  await inWorkspace(workspaceId, (tx) =>
+    tx.update(terminal).set({ lastSeenAt: new Date() }).where(eq(terminal.id, terminalId)),
+  );
 }

@@ -5,6 +5,7 @@ import { LineCard } from "@/office/line-card";
 import { OrderProgress } from "@/office/status-tags";
 import { countAttention } from "@/server/services/attention";
 import { boardSnapshot } from "@/server/services/board";
+import { wakeDemo } from "@/server/services/demo";
 import { listLines, listOrders, openCounts } from "@/server/services/listings";
 import { countSetup } from "@/server/services/master";
 import { openPage } from "@/server/web";
@@ -25,7 +26,7 @@ const SETUP = [
 ] as const;
 
 export default async function OverviewPage({ params }: PageProps<"/w/[slug]">) {
-  const { base, access, can, read } = await openPage(params);
+  const { slug, base, access, can, read } = await openPage(params);
   const t = await getTranslations("office.overview");
   const data = await read(async (tx) => ({
     setup: await countSetup(tx),
@@ -34,7 +35,9 @@ export default async function OverviewPage({ params }: PageProps<"/w/[slug]">) {
     attention: await countAttention(tx),
     counts: await openCounts(tx),
   }));
-  const boards = await Promise.all(data.lines.map((line) => boardSnapshot(access.workspace.id, line.id)));
+  const { id: workspaceId, isDemo } = access.workspace;
+  if (isDemo) await Promise.all(data.lines.map((line) => wakeDemo(workspaceId, line.id)));
+  const boards = await Promise.all(data.lines.map((line) => boardSnapshot(workspaceId, line.id)));
   const setupDone = SETUP.filter(([key]) => data.setup[key] > 0).length;
   const untouched = data.setup.stations === 0 && data.setup.products === 0;
   const nextStep = SETUP.find(([key]) => data.setup[key] === 0)?.[0];
@@ -91,7 +94,7 @@ export default async function OverviewPage({ params }: PageProps<"/w/[slug]">) {
           {boards.map(
             (board) =>
               board && (
-                <LineCard key={board.line.id} board={board} href={`${base}/board/${board.line.code}`} />
+                <LineCard key={board.line.id} board={board} href={`/board/${slug}/${board.line.code}`} />
               ),
           )}
           {!data.lines.length && (

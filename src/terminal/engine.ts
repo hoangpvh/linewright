@@ -16,6 +16,8 @@ export type Snapshot = {
   revoked: boolean;
   queued: number;
   state: StationState | null;
+  /** The order started here last, even if the server has not heard of it yet. */
+  runningOrder: string | null;
   operator: Operator | null;
   recent: LogEntry[];
   attention: LogEntry[];
@@ -51,6 +53,7 @@ export class TerminalEngine {
     revoked: false,
     queued: 0,
     state: null,
+    runningOrder: null,
     operator: null,
     recent: [],
     attention: [],
@@ -61,6 +64,7 @@ export class TerminalEngine {
   private sendAgain = false;
   private failures = 0;
   private clockOffset = 0;
+  private queuedOrder: string | null = null;
   private retryTimer: ReturnType<typeof setTimeout> | null = null;
   private heartbeat: ReturnType<typeof setInterval> | null = null;
   private stopped = false;
@@ -104,6 +108,12 @@ export class TerminalEngine {
     if (this.retryTimer) clearTimeout(this.retryTimer);
   }
 
+  /** Signs in for the rest of the running shift. */
+  async signIn({ id, name }: { id: string; name: string }): Promise<void> {
+    const end = this.snapshot.state?.shiftEndsAt;
+    await this.setOperator({ id, name, until: end ? Date.parse(end) : null });
+  }
+
   async setOperator(operator: Operator | null): Promise<void> {
     await this.store.saveOperator(operator);
     this.publish({ operator });
@@ -116,6 +126,7 @@ export class TerminalEngine {
 
   /** Resolves with the server's answer, or with the saved scan when the network does not answer in time. */
   async submit({ type, code, defectCode }: Submission): Promise<SubmitResult> {
+    await this.signOutAfterShift();
     const refusal = await this.refuseHere(type, code);
     if (refusal) return refusal;
     const id = crypto.randomUUID();
@@ -171,6 +182,7 @@ export class TerminalEngine {
         this.failures = 0;
         this.publish({ online: true });
         const settled = await this.store.settle(result.answers);
+        await this.noteStartedOrder(settled);
         for (const entry of settled) this.waiting.get(entry.id)?.(entry);
         if (result.expectedSeq !== null) await this.store.renumber(result.expectedSeq);
         sentAny = true;
@@ -181,6 +193,14 @@ export class TerminalEngine {
       }
     }
     if (sentAny) void this.refresh();
+  }
+
+  private async noteStartedOrder(settled: LogEntry[]): Promise<void> {
+    const started = settled.findLast((e) => e.type === "start_order" && e.outcome === "accepted");
+    if (!started || !this.snapshot.state) return;
+    const state = { ...this.snapshot.state, currentOrder: started.code };
+    await this.store.saveState(state);
+    this.publish({ state });
   }
 
   private async failed(error: unknown): Promise<void> {
@@ -199,6 +219,7 @@ export class TerminalEngine {
   }
 
   private async beat(): Promise<void> {
+    await this.signOutAfterShift();
     await this.refresh();
     if (this.snapshot.online && this.snapshot.queued) void this.flush();
   }
@@ -217,14 +238,20 @@ export class TerminalEngine {
     }
   }
 
+  private async signOutAfterShift(): Promise<void> {
+    const until = this.snapshot.operator?.until;
+    if (until && this.options.now() + this.clockOffset >= until) await this.setOperator(null);
+  }
+
   private async refuseHere(type: ScanType, code: string): Promise<LocalRefusal | null> {
-    if (type !== "pass" && type !== "fail") return null;
     const refuse = (reason: LocalReason, detail = {}): LocalRefusal => ({
       id: null,
       outcome: "refused_here",
       reason,
       detail,
     });
+    if (!this.snapshot.operator) return refuse("no_operator");
+    if (type !== "pass" && type !== "fail") return null;
     const queue = await this.store.queue();
     if (queue.some((q) => q.code === code && (q.type === "pass" || q.type === "fail")))
       return refuse("still_queued");
@@ -246,11 +273,13 @@ export class TerminalEngine {
       this.store.log(30),
       this.store.attention(),
     ]);
+    this.queuedOrder = queue.findLast((q) => q.type === "start_order")?.code ?? null;
     this.publish({ queued: queue.length, recent, attention });
   }
 
   private publish(change: Partial<Snapshot>): void {
-    this.snapshot = { ...this.snapshot, ...change };
+    const next = { ...this.snapshot, ...change };
+    this.snapshot = { ...next, runningOrder: this.queuedOrder ?? next.state?.currentOrder ?? null };
     for (const listener of this.listeners) listener();
   }
 }

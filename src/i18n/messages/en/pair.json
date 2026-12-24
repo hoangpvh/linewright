@@ -1,0 +1,8 @@
+{
+  "title": "Connect this device",
+  "note": "Type the code that the office shows for a station or a wall screen. It works for 10 minutes.",
+  "code": "Code",
+  "button": "Connect",
+  "busy": "Connecting…",
+  "where": "In the office: Shop floor, then Connect next to the station."
+}

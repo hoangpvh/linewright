@@ -146,6 +146,7 @@ export async function boardStream(
   workspaceId: string,
   lineId: string,
   signal: AbortSignal,
+  onWatching: () => unknown = () => {},
 ): Promise<Response> {
   const first = await boardSnapshot(workspaceId, lineId);
   if (!first) return new Response(null, { status: 404 });
@@ -157,8 +158,12 @@ export async function boardStream(
       const show = (snapshot: BoardSnapshot) => send(`data: ${JSON.stringify(snapshot)}\n\n`);
       send("retry: 2000\n\n");
       show(first);
+      onWatching();
       const unwatch = lineFeed.watch(workspaceId, lineId, show);
-      const ping = setInterval(() => send(": ping\n\n"), PING_MS);
+      const ping = setInterval(() => {
+        send("event: ping\ndata: 1\n\n");
+        onWatching();
+      }, PING_MS);
       const end = setTimeout(() => finish(), MAX_STREAM_MS);
       let done = false;
       const finish = () => {

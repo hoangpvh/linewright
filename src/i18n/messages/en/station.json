@@ -1,0 +1,155 @@
+{
+  "loading": "Starting the station…",
+  "status": {
+    "online": "Online",
+    "offline": "Offline",
+    "queued": "{n, plural, one {# scan} other {# scans}} waiting to be sent",
+    "offline_note": "Keep working. Scans are saved here and sent in order when the network is back.",
+    "send_now": "Try now"
+  },
+  "operator": {
+    "none": "Nobody signed in",
+    "choose": "Who is working here?",
+    "sign_out": "Sign out {name}",
+    "hello": "{name} is working here",
+    "empty": "Nobody is active in this workshop yet. Add people in the office."
+  },
+  "missing": {
+    "operator": {
+      "title": "Scan your badge",
+      "button": "Choose your name"
+    },
+    "order": {
+      "title": "Start an order",
+      "body": "Scan the order card, or choose an order.",
+      "none": "No released order has a step at this station."
+    },
+    "material": {
+      "title": "Load {item}",
+      "body": "{name}: scan the label of the lot that you put on the station."
+    }
+  },
+  "ready": {
+    "title": "Scan the next unit",
+    "judge": "Then say pass or defect"
+  },
+  "judging": {
+    "title": "Test this unit",
+    "pass": "Pass",
+    "defects": "Or choose the defect",
+    "cancel": "Put it back without a result"
+  },
+  "armed": {
+    "title": "Now scan the defective unit",
+    "cancel": "Cancel"
+  },
+  "verdict": {
+    "checking": "Checking…",
+    "pass": "Passed",
+    "next": "Next: {step}, at {stations}",
+    "finished": "Finished. This was the last step.",
+    "fail": "Defect recorded",
+    "fail_body": "{defect}. Take the unit to the repair bench.",
+    "order": "Order started",
+    "lot": "Lot loaded",
+    "lot_body": "{lot} is now used for {item}.",
+    "saved": "Saved here",
+    "saved_body": "Not checked yet. It is sent when the network is back.",
+    "stop": "Stop"
+  },
+  "order": {
+    "title": "Order",
+    "change": "Change order",
+    "choose": "Choose an order",
+    "progress": "{done} of {qty} finished",
+    "waiting": "{n} waiting here",
+    "none": "No order running",
+    "route": "Route of {code}",
+    "here": "You are here"
+  },
+  "material": {
+    "title": "Material",
+    "none": "Nothing to trace at this station.",
+    "missing": "Scan a lot",
+    "left": "about {n} {unit} left",
+    "empty": "should be empty",
+    "blocked": "Blocked, load another lot"
+  },
+  "recent": {
+    "title": "Last scans",
+    "none": "No scans yet",
+    "done": "{n} done this shift",
+    "queued": "Waiting to be sent",
+    "held": "On hold",
+    "accepted": {
+      "pass": "Passed",
+      "fail": "Defect",
+      "start_order": "Order started",
+      "load_lot": "Lot loaded"
+    }
+  },
+  "late": {
+    "banner": "{n, plural, one {# earlier scan was} other {# earlier scans were}} not applied",
+    "show": "Look at them",
+    "title": "Scans that were not applied",
+    "note": "These were saved while the network was away and refused later. Find each unit and check it.",
+    "understood": "Understood"
+  },
+  "actions": {
+    "defect": "Defect",
+    "type": "Type a code",
+    "camera": "Camera",
+    "camera_off": "Close camera",
+    "menu": "Settings"
+  },
+  "defects": {
+    "title": "What is wrong?",
+    "none": "No defect codes exist yet. Add them in the office."
+  },
+  "typing": {
+    "title": "Type a code",
+    "label": "Unit number or full code",
+    "hint": "For the running order, the last digits are enough: 42 means {example}.",
+    "hint_plain": "For a lot, badge or order type LOT:, BADGE: or ORDER: in front.",
+    "submit": "Enter",
+    "erase": "Erase last digit"
+  },
+  "camera": {
+    "aim": "Hold a code in the frame",
+    "starting": "Starting the camera…",
+    "denied": "The camera is not allowed. Permit it in the browser settings for this page.",
+    "none": "This device has no camera that can be used.",
+    "failed": "The camera could not be started."
+  },
+  "settings": {
+    "title": "Station settings",
+    "sound": "Sound",
+    "sound_on": "On",
+    "sound_off": "Off",
+    "sound_test": "Play the signals",
+    "fullscreen": "Full screen",
+    "fullscreen_on": "Use the full screen",
+    "fullscreen_off": "Leave full screen",
+    "language_offline": "The language can be changed when the network is back.",
+    "offline_ready": "This station also opens without a network.",
+    "offline_not_ready": "Still preparing for work without a network."
+  },
+  "samples": {
+    "title": "Demo labels",
+    "note": "Tap one instead of scanning.",
+    "ready": "fits here",
+    "early": "skipped a step",
+    "done": "already done",
+    "empty": "No unit is waiting here right now. The simulated stations before this one keep working."
+  },
+  "revoked": {
+    "title": "This device was disconnected",
+    "body": "Someone disconnected it in the office. Connect it again with a new code.",
+    "unsent": "{n, plural, one {# scan was} other {# scans were}} not sent. Tell the line leader before connecting again.",
+    "button": "Connect again"
+  },
+  "unknown": {
+    "title": "This device is not connected here",
+    "body": "A station opens only on the device that was connected to it."
+  }
+}

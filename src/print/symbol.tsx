@@ -4,7 +4,7 @@ import { toSVG } from "bwip-js/node";
 export const symbols = ["qr", "code128"] as const;
 export type SymbolKind = (typeof symbols)[number];
 
-function draw(kind: SymbolKind, text: string): string {
+export function symbolImage(kind: SymbolKind, text: string): string {
   const svg = kind === "qr" ? toSVG({ bcid: "qrcode", text }) : toSVG({ bcid: "code128", text, height: 11 });
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
@@ -20,5 +20,5 @@ export function CodeSymbol({
   className?: string;
 }) {
   // biome-ignore lint/performance/noImgElement: the drawing is inside the address, there is nothing to optimise
-  return <img src={draw(kind, text)} alt="" className={className} />;
+  return <img src={symbolImage(kind, text)} alt="" className={className} />;
 }

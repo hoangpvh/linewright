@@ -57,7 +57,7 @@ export function boardSnapshot(workspaceId: string, lineId: string): Promise<Boar
       sql`
       select s.id, s.code, s.name, o.code as "order",
         coalesce(e.passed, 0) as passed, coalesce(e.first_tries, 0) as "firstTries", coalesce(e.first_passes, 0) as "firstPasses",
-        coalesce(w.waiting, 0) as waiting,
+        coalesce(w.waiting, 0) as waiting, coalesce(w.inspects, false) as inspects,
         (select max(at) from unit_event x where x.station_id = s.id) as "lastScanAt",
         (select max(t.last_seen_at) from terminal t where t.station_id = s.id and t.revoked_at is null) as "terminalSeenAt"
       from station s
@@ -68,8 +68,9 @@ export function boardSnapshot(workspaceId: string, lineId: string): Promise<Boar
           count(*) filter (where attempt = 1 and kind = 'pass')::int as first_passes
         from unit_event where station_id = s.id and at >= ${from} and at < ${until}) e on true
       left join lateral (
-        select count(u.id)::int as waiting, min(ss.seq) as seq
+        select count(u.id)::int as waiting, min(ss.seq) as seq, bool_or(ws.kind = 'inspect') as inspects
         from work_order_step_station ss join work_order wo on wo.id = ss.work_order_id and wo.status = 'released'
+        join work_order_step ws on ws.work_order_id = wo.id and ws.seq = ss.seq
         left join unit u on u.work_order_id = wo.id and u.next_seq = ss.seq and u.status in ('waiting', 'in_process')
         where ss.station_id = s.id) w on true
       where s.line_id = ${lineId} and s.archived_at is null

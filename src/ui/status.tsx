@@ -3,7 +3,7 @@ import { cx } from "./cx";
 
 export type Tone = "pass" | "stop" | "wait" | "info" | "idle";
 
-const COLORS: Record<Tone, string> = {
+export const TONE_TEXT: Record<Tone, string> = {
   pass: "text-pass",
   stop: "text-stop",
   wait: "text-wait",
@@ -35,7 +35,10 @@ export function Mark({ tone, size = 12, className }: { tone: Tone; size?: number
 export function Status({ tone, children }: { tone: Tone; children: ReactNode }) {
   return (
     <span
-      className={cx("inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold", COLORS[tone])}
+      className={cx(
+        "inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold",
+        TONE_TEXT[tone],
+      )}
     >
       <Mark tone={tone} />
       {children}
@@ -64,7 +67,7 @@ export function Notice({
 }) {
   return (
     <div role={role} className={cx("flex gap-3 rounded border px-4 py-3", NOTICES[tone])}>
-      <Mark tone={tone} size={14} className={cx("mt-1.5", COLORS[tone])} />
+      <Mark tone={tone} size={14} className={cx("mt-1.5", TONE_TEXT[tone])} />
       <div className="min-w-0 flex-1">
         {title && <p className="font-semibold">{title}</p>}
         {children && <div className="text-ink-2">{children}</div>}

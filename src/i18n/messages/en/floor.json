@@ -32,7 +32,7 @@
   "this_device_note": "Opens the station here, in this browser.",
   "this_board_note": "Shows the live board here. It keeps running without a login.",
   "other_device": "Use another device",
-  "other_device_note": "Open {address} on the tablet and type this code. No login is needed there.",
+  "other_device_note": "Open <address></address> on the tablet and type this code. No login is needed there.",
   "get_code": "Show a code",
   "code_valid": "Works once, until {time}.",
   "online": "Online",
@@ -65,5 +65,6 @@
   "archive_defect_body": "Operators can no longer choose it. Past defects keep it.",
   "no_defects": "No defect codes yet. Without one, stations cannot report defects.",
   "cards": "Print scan cards",
-  "online_count": "{n} online"
+  "online_count": "{n} online",
+  "scan_qr": "Or scan this with the camera of the tablet."
 }

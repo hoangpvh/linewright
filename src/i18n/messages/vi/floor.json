@@ -32,7 +32,7 @@
   "this_device_note": "Mở trạm ngay tại đây, trong trình duyệt này.",
   "this_board_note": "Hiện bảng trực tiếp tại đây. Tiếp tục chạy mà không cần đăng nhập.",
   "other_device": "Dùng thiết bị khác",
-  "other_device_note": "Mở {address} trên máy tính bảng và gõ mã này. Không cần đăng nhập ở đó.",
+  "other_device_note": "Mở <address></address> trên máy tính bảng và gõ mã này. Không cần đăng nhập ở đó.",
   "get_code": "Hiện mã",
   "code_valid": "Dùng được một lần, đến {time}.",
   "online": "Đang kết nối",
@@ -65,5 +65,6 @@
   "archive_defect_body": "Người vận hành không chọn được nữa. Các lỗi đã ghi vẫn giữ mã này.",
   "no_defects": "Chưa có mã lỗi. Khi chưa có, các trạm không báo lỗi được.",
   "cards": "In thẻ lệnh quét",
-  "online_count": "{n} đang kết nối"
+  "online_count": "{n} đang kết nối",
+  "scan_qr": "Hoặc quét mã này bằng camera của máy tính bảng."
 }

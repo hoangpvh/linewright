@@ -97,6 +97,22 @@
     "wrong_order_offline": {
       "title": "Sai lệnh",
       "body": "Sản phẩm này thuộc lệnh {order}. Trạm đang chạy lệnh {running}."
+    },
+    "no_operator": {
+      "title": "Ai đang làm?",
+      "body": "Quét thẻ hoặc chọn tên của bạn trước."
+    },
+    "scan_unit_first": {
+      "title": "Quét sản phẩm trước",
+      "body": "Sau đó mới quét kết quả."
+    },
+    "finish_first": {
+      "title": "Xử lý xong sản phẩm đang mở trước",
+      "body": "Chọn đạt hoặc lỗi cho sản phẩm trên màn hình, hoặc huỷ."
+    },
+    "unreadable": {
+      "title": "Đây không phải tem của xưởng",
+      "body": "Hãy quét tem sản phẩm, thẻ, lô, lệnh hoặc mã lỗi."
     }
   },
   "types": {

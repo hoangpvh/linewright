@@ -4,7 +4,7 @@ import { rows } from "@/server/db/client";
 import { lot, scanEvent, unitMaterial, workOrder } from "@/server/db/schema";
 import { closeOrder } from "@/server/services/orders";
 import { returnToLine, scrapUnit, sendToRepair } from "@/server/services/quality";
-import { completeOrderIfDone } from "@/server/services/scanning";
+import { completeOrderIfDone, peekUnit } from "@/server/services/scanning";
 import { countRows, makeWorkshop, startLine } from "./workshop";
 
 describe("a unit on its way through the line", () => {
@@ -38,6 +38,42 @@ describe("a unit on its way through the line", () => {
       const [done] = await tx.select().from(workOrder).where(eq(workOrder.id, order.id));
       expect(done).toMatchObject({ status: "completed" });
     });
+  });
+
+  it("closes the order on a retry when the server stopped before doing so", async () => {
+    const shop = await makeWorkshop();
+    const order = await shop.release(1);
+    const { a1, a2, t1 } = await startLine(shop, order.code);
+    const serial = `${order.code}-0001`;
+    await a1.scan("pass", serial);
+    await a2.scan("pass", serial);
+    const last = t1.make("pass", serial);
+    await t1.send(last);
+    const status = () =>
+      shop.run(
+        async (tx) => (await tx.select().from(workOrder).where(eq(workOrder.id, order.id)))[0]!.status,
+      );
+    await shop.run((tx) =>
+      tx.update(workOrder).set({ status: "released", closedAt: null }).where(eq(workOrder.id, order.id)),
+    );
+    expect(await status()).toBe("released");
+    await t1.send(last);
+    expect(await status()).toBe("completed");
+  });
+
+  it("tells an inspector about a refusal beforehand and changes nothing", async () => {
+    const shop = await makeWorkshop();
+    const order = await shop.release(2);
+    const { a1, a2, t1 } = await startLine(shop, order.code);
+    const [first, second] = [`${order.code}-0001`, `${order.code}-0002`];
+    await a1.scan("pass", first);
+    await a2.scan("pass", first);
+    const peek = (serial: string) => peekUnit(shop.id, t1.terminalId, serial);
+    expect(await peek(first)).toBeNull();
+    expect(await peek(second)).toMatchObject({ reason: "step_skipped", detail: { step: "Place board" } });
+    expect(await peek("NOPE-0001")).toMatchObject({ reason: "unknown_label" });
+    expect(await shop.unitState(first)).toMatchObject({ status: "in_process", nextSeq: 30 });
+    await shop.run(async (tx) => expect(await countRows(tx, "unit_event")).toBe(2));
   });
 
   it("refuses what would break the route, and records the attempt", async () => {

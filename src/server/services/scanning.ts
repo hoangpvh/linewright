@@ -105,7 +105,8 @@ async function receiveOne(tx: Tx, terminalId: string, scan: IncomingScan) {
       detail: known.detail,
       unattended: known.unattended,
     };
-    return { answer, lastSeq: device.lastSeq, finishedOrderId: null };
+    // A retry can mean that the server stopped right after saving the scan and before closing the order.
+    return { answer, lastSeq: device.lastSeq, finishedOrderId: await orderFinishedWith(tx, known.unitId) };
   }
   if (scan.seq !== device.lastSeq + 1)
     return { answer: null, lastSeq: device.lastSeq, finishedOrderId: null };
@@ -152,8 +153,7 @@ async function receiveOne(tx: Tx, terminalId: string, scan: IncomingScan) {
   if (prepared.commit) {
     await prepared.commit(scan.id);
     await settleHeld(tx, verdict.unitId!);
-    const [after] = await tx.select().from(unit).where(eq(unit.id, verdict.unitId!));
-    finishedOrderId = after?.finishedAt ? after.workOrderId : null;
+    finishedOrderId = await orderFinishedWith(tx, verdict.unitId!);
   }
   const answer: ScanAnswer = {
     id: scan.id,
@@ -163,6 +163,37 @@ async function receiveOne(tx: Tx, terminalId: string, scan: IncomingScan) {
     unattended: scan.unattended,
   };
   return { answer, lastSeq: scan.seq, finishedOrderId };
+}
+
+async function orderFinishedWith(tx: Tx, unitId: string | null): Promise<string | null> {
+  if (!unitId) return null;
+  const [found] = await tx.select().from(unit).where(eq(unit.id, unitId));
+  return found?.finishedAt ? found.workOrderId : null;
+}
+
+const NOT_ABOUT_THE_UNIT: RejectReason[] = ["material_missing", "lot_blocked"];
+
+/** Judges a unit and changes nothing, so that an inspector learns of a refusal before testing the unit. */
+export function peekUnit(
+  workspaceId: string,
+  terminalId: string,
+  serial: string,
+): Promise<{ reason: RejectReason; detail: Detail } | null> {
+  return inWorkspace(workspaceId, async (tx) => {
+    const [device] = await tx.select().from(terminal).where(eq(terminal.id, terminalId));
+    if (!device?.stationId) return null;
+    const scan = {
+      type: "pass",
+      code: serial,
+      defectCode: null,
+      operatorId: null,
+      occurredAt: new Date(),
+      unattended: false,
+    } as const;
+    const { verdict } = await judgeUnit(tx, { device, stationId: device.stationId, scan });
+    if (!verdict.reason || NOT_ABOUT_THE_UNIT.includes(verdict.reason)) return null;
+    return { reason: verdict.reason, detail: verdict.detail };
+  });
 }
 
 type ScanContext = {

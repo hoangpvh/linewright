@@ -80,7 +80,7 @@ export async function tablet(
     });
     engines.push(engine);
     await engine.start();
-    await engine.setOperator({ id: shop.operatorId, name: "Operator" });
+    await engine.setOperator({ id: shop.operatorId, name: "Operator", until: null });
     return engine;
   };
   return { device, network, open, engine: await open() };

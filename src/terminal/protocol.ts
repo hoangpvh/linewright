@@ -4,7 +4,14 @@ export type ScanType = "start_order" | "load_lot" | "pass" | "fail";
 export type ScanOutcome = "accepted" | "rejected" | "held";
 
 /** Refusals decided on the tablet itself, before anything is queued. */
-export type LocalReason = "still_queued" | "unknown_offline" | "wrong_order_offline";
+export type LocalReason =
+  | "still_queued"
+  | "unknown_offline"
+  | "wrong_order_offline"
+  | "no_operator"
+  | "scan_unit_first"
+  | "finish_first"
+  | "unreadable";
 
 export type WireScan = {
   id: string;
@@ -64,4 +71,9 @@ export type StationState = {
   operators: { id: string; name: string; badge: string }[];
   defects: { code: string; name: string }[];
   doneThisShift: number;
+  shiftEndsAt: string | null;
+  /** Only in demo workshops, where nobody holds a printed label. */
+  samples: SampleLabel[];
 };
+
+export type SampleLabel = { serial: string; kind: "ready" | "early" | "done" };

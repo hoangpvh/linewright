@@ -97,6 +97,22 @@
     "wrong_order_offline": {
       "title": "Wrong order",
       "body": "This unit belongs to {order}. This station is running {running}."
+    },
+    "no_operator": {
+      "title": "Who is working?",
+      "body": "Scan your badge or choose your name first."
+    },
+    "scan_unit_first": {
+      "title": "Scan the unit first",
+      "body": "Then scan the result."
+    },
+    "finish_first": {
+      "title": "Finish the open unit first",
+      "body": "Say pass or defect for the unit on screen, or cancel it."
+    },
+    "unreadable": {
+      "title": "This is not one of our labels",
+      "body": "Scan a unit, badge, lot, order or defect label."
     }
   },
   "types": {

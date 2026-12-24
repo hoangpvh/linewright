@@ -29,6 +29,7 @@ export type BoardStation = {
   code: string;
   name: string;
   order: string | null;
+  inspects: boolean;
   passed: number;
   firstTries: number;
   firstPasses: number;
@@ -108,6 +109,24 @@ export function stationSignals(board: BoardSnapshot, now: number): Map<string, S
       stallMinutes: board.line.stallMinutes,
     });
   return new Map(board.stations.map((station) => [station.id, signal(station)]));
+}
+
+export type HourBar = { start: number; output: number; plan: number; state: "past" | "running" | "ahead" };
+
+export function hourBars(board: BoardSnapshot, now: number): HourBar[] {
+  const { shift, hours } = board;
+  if (!shift) return [];
+  const window = shiftWindow(shift);
+  const planAt = (time: number) => expectedOutput(window, shift.target, new Date(Math.min(time, shift.end)));
+  return hours.map(({ start, output }) => {
+    const end = start + 3_600_000;
+    return {
+      start,
+      output,
+      plan: planAt(end) - planAt(start),
+      state: now >= end ? "past" : now >= start ? "running" : "ahead",
+    };
+  });
 }
 
 export function yieldPercent(good: number, all: number): number | null {

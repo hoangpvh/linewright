@@ -32,7 +32,7 @@ export function ConnectDevice({
   const time = useTime(zone);
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const [issued, setIssued] = useState<{ code: string; expiresAt: string } | null>(null);
+  const [issued, setIssued] = useState<{ code: string; expiresAt: string; symbol: string } | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const board = target.kind === "board";
@@ -103,11 +103,16 @@ export function ConnectDevice({
               </p>
             </div>
             {issued ? (
-              <div aria-live="polite">
-                <p className="font-code text-4xl font-bold tracking-widest">{issued.code}</p>
-                <p className="mt-1 text-sm text-ink-2">
-                  {t("code_valid", { time: time(issued.expiresAt, "clock") })}
-                </p>
+              <div aria-live="polite" className="flex flex-wrap items-center gap-5">
+                {/* biome-ignore lint/performance/noImgElement: the drawing is inside the address */}
+                <img src={issued.symbol} alt="" className="size-36 bg-white p-2" />
+                <div>
+                  <p className="font-code text-4xl font-bold tracking-widest">{issued.code}</p>
+                  <p className="mt-1 text-sm text-ink-2">{t("scan_qr")}</p>
+                  <p className="text-sm text-ink-2">
+                    {t("code_valid", { time: time(issued.expiresAt, "clock") })}
+                  </p>
+                </div>
               </div>
             ) : (
               <Button look="line" disabled={pending} onClick={showCode}>

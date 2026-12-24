@@ -342,33 +342,35 @@ export async function createDemo(
 const TAKEN_OVER_SECONDS = 90;
 const MAX_ON_LINE = 14;
 const MAX_IN_REPAIR = 6;
+const UNITS_FOR_VISITOR = 4;
+const CATCH_UP_BELOW = 3;
 
 type Candidate = {
   terminalId: string;
   lastSeq: number;
   serial: string;
+  seq: number;
   kind: "process" | "inspect";
   first: boolean;
 };
 
 /**
  * One scan by one simulated operator, through the same service that real tablets use. Stations that the visitor
- * opened on a device of their own are left to them. Returns whether the line is ahead of its plan.
+ * opened on a device of their own are left to them. Returns how soon the next scan should follow.
  */
 export async function simulateScan(
   workspaceId: string,
   lineId: string,
   random: () => number = Math.random,
-): Promise<{ scanned: string | null; ahead: boolean }> {
-  const { candidates, operators, defects, inRepair, onLine, ahead } = await inWorkspace(
+): Promise<{ scanned: string | null; pace: Pace }> {
+  const { candidates, visitors, operators, defects, inRepair, onLine, gap } = await inWorkspace(
     workspaceId,
     async (tx) => {
-      await tx.execute(sql`
-      update terminal t set last_seen_at = now() where t.line_id = ${lineId} and t.paired_by is null and t.revoked_at is null`);
+      await touchSimulatedTablets(tx, lineId);
       const candidates = await rows<Candidate>(
         tx,
         sql`
-      select t.id as "terminalId", t.last_seq::int as "lastSeq", u.serial, ws.kind, u.status = 'waiting' as first
+      select t.id as "terminalId", t.last_seq::int as "lastSeq", u.serial, x.seq, ws.kind, u.status = 'waiting' as first
       from terminal t join station s on s.id = t.station_id
       join work_order o on o.id = s.current_order_id and o.status = 'released'
       join work_order_step_station x on x.work_order_id = o.id and x.station_id = s.id
@@ -378,6 +380,17 @@ export async function simulateScan(
       where t.line_id = ${lineId} and t.paired_by is null and t.revoked_at is null
         and not exists (select 1 from terminal own where own.station_id = s.id and own.paired_by is not null and own.revoked_at is null
           and own.last_seen_at > now() - make_interval(secs => ${TAKEN_OVER_SECONDS}))`,
+      );
+      const visitors = await rows<VisitorStep>(
+        tx,
+        sql`
+      select x.seq, count(u.id)::int as waiting
+      from (select distinct station_id from terminal where line_id = ${lineId} and paired_by is not null and revoked_at is null
+        and station_id is not null and last_seen_at > now() - make_interval(secs => ${TAKEN_OVER_SECONDS})) own
+      join station s on s.id = own.station_id
+      join work_order_step_station x on x.work_order_id = s.current_order_id and x.station_id = s.id
+      left join unit u on u.work_order_id = s.current_order_id and u.next_seq = x.seq and u.status = 'in_process'
+      group by x.seq`,
       );
       const [counts] = await rows<{ inRepair: number; onLine: number }>(
         tx,
@@ -396,13 +409,15 @@ export async function simulateScan(
             sql`select count(*)::int as n from unit where line_id = ${lineId} and status = 'completed' and finished_at >= ${window.start}`,
           )
         : [];
-      const ahead = Boolean(window && place && (output?.n ?? 0) >= expectedOutput(window, place.target, now));
-      return { candidates, operators, defects, ...counts!, ahead };
+      const gap = window && place ? (output?.n ?? 0) - expectedOutput(window, place.target, now) : -1;
+      return { candidates, visitors, operators, defects, ...counts!, gap };
     },
   );
-  const open = candidates.filter((c) => !c.first || onLine < MAX_ON_LINE);
-  if (!open.length || !operators.length) return { scanned: null, ahead };
-  const chosen = pick(open, random);
+  const { open, hurry } = leaveWorkForVisitors(candidates, visitors);
+  const startable = open.filter((c) => !c.first || onLine < MAX_ON_LINE);
+  const pace = hurry || gap < -CATCH_UP_BELOW ? "hurry" : gap >= 0 ? "slow" : "normal";
+  if (!startable.length || !operators.length) return { scanned: null, pace };
+  const chosen = pick(startable, random);
   const fails =
     chosen.kind === "inspect" && inRepair < MAX_IN_REPAIR && defects.length > 0 && random() < 0.04;
   await receiveScans(workspaceId, chosen.terminalId, [
@@ -417,11 +432,49 @@ export async function simulateScan(
       unattended: false,
     },
   ]);
-  return { scanned: chosen.serial, ahead };
+  return { scanned: chosen.serial, pace };
 }
 
+type Pace = "hurry" | "normal" | "slow";
+type VisitorStep = { seq: number; waiting: number };
+
+/** A visitor at a station must not run out of units: those before them hurry, those beside them leave some. */
+function leaveWorkForVisitors(candidates: Candidate[], visitors: VisitorStep[]) {
+  const short = visitors.filter((step) => step.waiting < UNITS_FOR_VISITOR);
+  const open = candidates.filter((c) => !short.some((step) => step.seq === c.seq));
+  const before = open.filter((c) => short.some((step) => c.seq < step.seq));
+  const nearest = Math.max(...before.map((c) => c.seq));
+  return before.length
+    ? { open: before.filter((c) => c.seq === nearest), hurry: true }
+    : { open, hurry: false };
+}
+
+const STALE_HOURS = 2;
 const KEEP_RUNNING_MS = 45_000;
+const PAUSE_MS: Record<Pace, number> = { hurry: 1200, normal: 3500, slow: 14_000 };
 const running = new Map<string, number>();
+
+/** For the first look at a demo line that was resting: its simulated tablets are back before the page is drawn. */
+export async function wakeDemo(workspaceId: string, lineId: string): Promise<void> {
+  await inWorkspace(workspaceId, (tx) => touchSimulatedTablets(tx, lineId));
+  keepDemoRunning(workspaceId, lineId);
+}
+
+function touchSimulatedTablets(tx: Tx, lineId: string) {
+  return tx.execute(sql`
+    update terminal set last_seen_at = now() where line_id = ${lineId} and paired_by is null and revoked_at is null`);
+}
+
+/** A line that rested for hours cannot catch up with its shift plan, so the visitor gets a new demo instead. */
+export function demoIsStale(workspaceId: string): Promise<boolean> {
+  return inWorkspace(workspaceId, async (tx) => {
+    const [seen] = await rows<{ stale: boolean }>(
+      tx,
+      sql`select coalesce(max(last_seen_at) < now() - make_interval(hours => ${STALE_HOURS}), true) as stale from terminal`,
+    );
+    return seen!.stale;
+  });
+}
 
 /** Called while somebody looks at a demo line. The simulated operators stop shortly after the last call. */
 export function keepDemoRunning(workspaceId: string, lineId: string): void {
@@ -435,8 +488,8 @@ export function keepDemoRunning(workspaceId: string, lineId: string): void {
       return;
     }
     try {
-      const { ahead } = await simulateScan(workspaceId, lineId);
-      setTimeout(step, (ahead ? 14_000 : 3_500) * (0.7 + Math.random() * 0.6)).unref();
+      const { pace } = await simulateScan(workspaceId, lineId);
+      setTimeout(step, PAUSE_MS[pace] * (0.7 + Math.random() * 0.6)).unref();
     } catch (error) {
       log.error("demo.simulate", error, { line: lineId });
       running.delete(key);

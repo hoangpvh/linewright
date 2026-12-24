@@ -27,7 +27,12 @@ export type LogEntry = {
   needsAttention: boolean;
 };
 
-export type Operator = { id: string; name: string };
+export type Operator = {
+  id: string;
+  name: string;
+  /** The end of the shift in which they signed in. The next shift must not work under their name. */
+  until: number | null;
+};
 
 interface Schema extends DBSchema {
   queue: { key: number; value: QueuedScan };

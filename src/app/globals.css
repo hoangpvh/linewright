@@ -32,6 +32,10 @@
   --color-info-soft: #d6e4f2;
   --color-focus: #0f62d6;
 
+  --color-pass-lit: #5fd39b;
+  --color-stop-lit: #ff8f86;
+  --color-info-lit: #8fc1f3;
+
   --radius-*: initial;
   --radius-sm: 2px;
   --radius: 3px;
@@ -51,6 +55,11 @@
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
   }
+  @media (width >= 64rem) {
+    html:has(.wall-screen) {
+      font-size: clamp(11px, min(1.04vw, 1.85vh), 64px);
+    }
+  }
   body {
     min-height: 100dvh;
   }
@@ -61,6 +70,12 @@
     font-weight: 600;
     line-height: 1.1;
     text-wrap: balance;
+  }
+  .code {
+    font-family: var(--font-code);
+    font-size: 0.92em;
+    font-weight: 500;
+    letter-spacing: -0.025em;
   }
   a {
     text-underline-offset: 3px;

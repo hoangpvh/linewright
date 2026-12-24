@@ -1,0 +1,8 @@
+{
+  "title": "Kết nối thiết bị này",
+  "note": "Gõ mã mà văn phòng hiện cho trạm hoặc màn hình treo tường. Mã có hiệu lực 10 phút.",
+  "code": "Mã",
+  "button": "Kết nối",
+  "busy": "Đang kết nối…",
+  "where": "Ở văn phòng: Chuyền và trạm, rồi chọn Kết nối cạnh trạm đó."
+}

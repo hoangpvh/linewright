@@ -1,0 +1,155 @@
+{
+  "loading": "Đang mở trạm…",
+  "status": {
+    "online": "Có mạng",
+    "offline": "Mất mạng",
+    "queued": "{n} lượt quét chờ gửi",
+    "offline_note": "Cứ làm tiếp. Lượt quét được lưu tại đây và gửi theo thứ tự khi có mạng lại.",
+    "send_now": "Thử gửi ngay"
+  },
+  "operator": {
+    "none": "Chưa ai nhận trạm",
+    "choose": "Ai đang làm ở đây?",
+    "sign_out": "Trả trạm: {name}",
+    "hello": "{name} đang làm tại đây",
+    "empty": "Xưởng chưa có ai. Hãy thêm người ở văn phòng."
+  },
+  "missing": {
+    "operator": {
+      "title": "Quét thẻ của bạn",
+      "button": "Chọn tên"
+    },
+    "order": {
+      "title": "Bắt đầu một lệnh",
+      "body": "Quét phiếu lệnh, hoặc chọn lệnh.",
+      "none": "Chưa có lệnh nào được phát hành cho trạm này."
+    },
+    "material": {
+      "title": "Nạp {item}",
+      "body": "{name}: quét tem của lô vừa đưa vào trạm."
+    }
+  },
+  "ready": {
+    "title": "Quét sản phẩm tiếp theo",
+    "judge": "Rồi chọn đạt hoặc lỗi"
+  },
+  "judging": {
+    "title": "Kiểm tra sản phẩm này",
+    "pass": "Đạt",
+    "defects": "Hoặc chọn lỗi",
+    "cancel": "Bỏ qua, chưa có kết quả"
+  },
+  "armed": {
+    "title": "Giờ quét sản phẩm lỗi",
+    "cancel": "Huỷ"
+  },
+  "verdict": {
+    "checking": "Đang kiểm tra…",
+    "pass": "Đạt",
+    "next": "Tiếp theo: {step}, tại {stations}",
+    "finished": "Hoàn thành. Đây là công đoạn cuối.",
+    "fail": "Đã ghi nhận lỗi",
+    "fail_body": "{defect}. Đưa sản phẩm tới bàn sửa chữa.",
+    "order": "Đã bắt đầu lệnh",
+    "lot": "Đã nạp lô",
+    "lot_body": "{item} từ giờ lấy từ lô {lot}.",
+    "saved": "Đã lưu tại đây",
+    "saved_body": "Chưa được kiểm tra. Sẽ gửi khi có mạng lại.",
+    "stop": "Dừng"
+  },
+  "order": {
+    "title": "Lệnh",
+    "change": "Đổi lệnh",
+    "choose": "Chọn lệnh",
+    "progress": "Xong {done} trên {qty}",
+    "waiting": "{n} đang chờ ở đây",
+    "none": "Chưa chạy lệnh nào",
+    "route": "Quy trình của {code}",
+    "here": "Bạn ở đây"
+  },
+  "material": {
+    "title": "Vật tư",
+    "none": "Trạm này không cần truy xuất vật tư.",
+    "missing": "Quét một lô",
+    "left": "còn khoảng {n} {unit}",
+    "empty": "có thể đã hết",
+    "blocked": "Bị chặn, hãy nạp lô khác"
+  },
+  "recent": {
+    "title": "Lượt quét gần đây",
+    "none": "Chưa có lượt quét nào",
+    "done": "{n} lượt trong ca này",
+    "queued": "Chờ gửi",
+    "held": "Đang giữ",
+    "accepted": {
+      "pass": "Đạt",
+      "fail": "Lỗi",
+      "start_order": "Bắt đầu lệnh",
+      "load_lot": "Nạp lô"
+    }
+  },
+  "late": {
+    "banner": "{n} lượt quét trước đó không được áp dụng",
+    "show": "Xem",
+    "title": "Lượt quét không được áp dụng",
+    "note": "Các lượt này được lưu khi mất mạng và bị từ chối sau đó. Hãy tìm từng sản phẩm và kiểm tra lại.",
+    "understood": "Đã rõ"
+  },
+  "actions": {
+    "defect": "Báo lỗi",
+    "type": "Gõ mã",
+    "camera": "Camera",
+    "camera_off": "Tắt camera",
+    "menu": "Cài đặt"
+  },
+  "defects": {
+    "title": "Lỗi gì?",
+    "none": "Chưa có mã lỗi. Hãy thêm ở văn phòng."
+  },
+  "typing": {
+    "title": "Gõ mã",
+    "label": "Số sản phẩm hoặc mã đầy đủ",
+    "hint": "Với lệnh đang chạy chỉ cần số cuối: 42 nghĩa là {example}.",
+    "hint_plain": "Với lô, thẻ hoặc lệnh, hãy gõ LOT:, BADGE: hoặc ORDER: phía trước.",
+    "submit": "Nhập",
+    "erase": "Xoá số cuối"
+  },
+  "camera": {
+    "aim": "Đưa mã vào khung",
+    "starting": "Đang mở camera…",
+    "denied": "Chưa cho phép dùng camera. Hãy bật quyền trong cài đặt trình duyệt cho trang này.",
+    "none": "Thiết bị này không có camera dùng được.",
+    "failed": "Không mở được camera."
+  },
+  "settings": {
+    "title": "Cài đặt trạm",
+    "sound": "Âm thanh",
+    "sound_on": "Bật",
+    "sound_off": "Tắt",
+    "sound_test": "Nghe thử",
+    "fullscreen": "Toàn màn hình",
+    "fullscreen_on": "Mở toàn màn hình",
+    "fullscreen_off": "Thoát toàn màn hình",
+    "language_offline": "Có thể đổi ngôn ngữ khi có mạng lại.",
+    "offline_ready": "Trạm này mở được cả khi không có mạng.",
+    "offline_not_ready": "Đang chuẩn bị để chạy khi không có mạng."
+  },
+  "samples": {
+    "title": "Tem demo",
+    "note": "Chạm vào một tem thay cho việc quét.",
+    "ready": "đúng trạm",
+    "early": "bỏ qua công đoạn",
+    "done": "đã làm rồi",
+    "empty": "Hiện chưa có sản phẩm nào chờ ở đây. Các trạm mô phỏng phía trước vẫn đang chạy."
+  },
+  "revoked": {
+    "title": "Thiết bị này đã bị ngắt kết nối",
+    "body": "Có người đã ngắt nó ở văn phòng. Hãy kết nối lại bằng mã mới.",
+    "unsent": "{n} lượt quét chưa gửi được. Hãy báo tổ trưởng trước khi kết nối lại.",
+    "button": "Kết nối lại"
+  },
+  "unknown": {
+    "title": "Thiết bị chưa được kết nối tại đây",
+    "body": "Trạm chỉ mở được trên thiết bị đã được kết nối với nó."
+  }
+}

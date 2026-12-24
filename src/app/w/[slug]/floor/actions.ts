@@ -3,7 +3,9 @@
 import { headers } from "next/headers";
 import { z } from "zod";
 import { deviceName } from "@/domain/device-name";
+import { symbolImage } from "@/print/symbol";
 import { type ActionResult, change } from "@/server/actions";
+import { env } from "@/server/env";
 import { clock, code, id, optionalClock, text, whole } from "@/server/fields";
 import {
   archiveLine,
@@ -106,7 +108,7 @@ export async function connectHere(slug: string, target: unknown): Promise<Action
 export async function requestCode(
   slug: string,
   target: unknown,
-): Promise<ActionResult<{ code: string; expiresAt: string }>> {
+): Promise<ActionResult<{ code: string; expiresAt: string; symbol: string }>> {
   return change(
     "terminal.code",
     "devices.manage",
@@ -115,7 +117,8 @@ export async function requestCode(
     target,
     async ({ tx, actor, input }) => {
       const { code, expiresAt } = await createPairingCode(tx, actor, input);
-      return { code, expiresAt: expiresAt.toISOString() };
+      const symbol = symbolImage("qr", new URL(`/pair#${code}`, env().APP_URL).href);
+      return { code, expiresAt: expiresAt.toISOString(), symbol };
     },
   );
 }

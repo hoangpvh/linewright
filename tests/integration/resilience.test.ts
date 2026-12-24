@@ -81,7 +81,7 @@ describe("a station without a network", () => {
     expect(reopened.current()).toMatchObject({
       online: false,
       queued: 2,
-      operator: { name: "Operator" },
+      operator: { name: "Operator", until: null },
       state: { currentOrder: order.code },
     });
     await reopened.submit({ type: "pass", code: `${order.code}-0003` });
@@ -105,7 +105,7 @@ describe("a station without a network", () => {
     });
     engines.push(wiped);
     await wiped.start();
-    await wiped.setOperator({ id: shop.operatorId, name: "Operator" });
+    await wiped.setOperator({ id: shop.operatorId, name: "Operator", until: null });
     expect(await wiped.submit({ type: "pass", code: `${order.code}-0002` })).toMatchObject({
       outcome: "accepted",
     });

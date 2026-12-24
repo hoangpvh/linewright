@@ -1,7 +1,7 @@
 import "server-only";
 import { and, eq, isNull, sql } from "drizzle-orm";
-import type { StationOrder, StationState } from "@/terminal/protocol";
-import { inWorkspace, rows } from "../db/client";
+import type { SampleLabel, StationOrder, StationState } from "@/terminal/protocol";
+import { inWorkspace, rows, type Tx } from "../db/client";
 import { defectCode, member, terminal } from "../db/schema";
 import { shiftNow } from "./shift-window";
 
@@ -97,6 +97,33 @@ export function stationState(workspaceId: string, terminalId: string): Promise<S
       operators,
       defects,
       doneThisShift: done?.n ?? 0,
+      shiftEndsAt: window?.running ? window.end.toISOString() : null,
+      samples: p.isDemo && p.currentOrder ? await sampleLabels(tx, stationId, p.currentOrder) : [],
     };
   });
+}
+
+/**
+ * Labels that a visitor of a demo can tap instead of scan: two that fit, one that skipped a step, one done already.
+ * Simulated operators take the oldest unit first, so the visitor is offered the newest.
+ */
+async function sampleLabels(tx: Tx, stationId: string, orderCode: string): Promise<SampleLabel[]> {
+  return rows<SampleLabel>(
+    tx,
+    sql`
+    with here as (
+      select o.id as order_id, min(x.seq) as seq from work_order o
+      join work_order_step_station x on x.work_order_id = o.id and x.station_id = ${stationId}
+      where o.code = ${orderCode} group by o.id
+    )
+    (select u.serial, 'ready' as kind from unit u join here h on u.work_order_id = h.order_id
+      where u.next_seq = h.seq and u.status in ('waiting', 'in_process') order by u.status = 'waiting', case when u.status = 'waiting' then u.number else -u.number end limit 2)
+    union all
+    (select u.serial, 'early' from unit u join here h on u.work_order_id = h.order_id
+      where u.next_seq < h.seq and u.status in ('waiting', 'in_process') order by u.serial desc limit 1)
+    union all
+    (select u.serial, 'done' from unit u join here h on u.work_order_id = h.order_id
+      where (u.next_seq > h.seq and u.status = 'in_process') or u.status = 'completed'
+      order by u.status = 'completed', u.serial desc limit 1)`,
+  );
 }

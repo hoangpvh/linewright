@@ -73,9 +73,7 @@ export function Empty({
 }
 
 export function Code({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <span className={cx("font-code text-[0.92em] font-medium tracking-tight", className)}>{children}</span>
-  );
+  return <span className={cx("code", className)}>{children}</span>;
 }
 
 export function Facts({ items }: { items: [label: ReactNode, value: ReactNode][] }) {
