@@ -7,7 +7,7 @@ Linewright is a small manufacturing execution system (MES) for a workshop that a
 3. Which units contain this bad lot of material?
 4. Are we on pace right now, and if not, where is it stuck?
 
-"Linewright" is a working name. It is defined once, in `src/config/product.ts`.
+The name is defined once, in `src/config/product.ts`.
 
 ## Who uses it
 

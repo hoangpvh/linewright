@@ -89,3 +89,7 @@ pnpm test                 # rules, translations
 pnpm test:integration     # needs pnpm db:up
 pnpm build && pnpm test:e2e
 ```
+
+## Licence
+
+[MIT](LICENSE). `public/wasm/zxing_reader.wasm` is an unchanged copy from [zxing-wasm](https://github.com/Sec-ant/zxing-wasm) (MIT), which is built from [zxing-cpp](https://github.com/zxing-cpp/zxing-cpp) (Apache 2.0).
